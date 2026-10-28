@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grid Trading Strategy Dashboard</title>
+<!-- =====================================================================
+     STYLES
+     Everything visual about the page (colours, layout, fonts) lives here.
+     The dashboard uses a dark theme so the coloured chart lines stand out.
+     ===================================================================== -->
+<style>
+  /* CSS variables = reusable colour/size values we can reference below */
+  :root {
+    --bg: #0f1420;          /* page background */
+    --panel: #182033;       /* card / panel background */
+    --panel-2: #1f2a42;     /* slightly lighter panel (inputs) */
+    --line: #2c3a57;        /* borders & chart grid lines */
+    --text: #e6ecf5;        /* main text */
+    --muted: #8a97b1;       /* secondary / label text */
+    --accent: #4fc3f7;      /* highlight colour */
+    --danger: #ff6b6b;
+    --ok: #7bd88f;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p  { margin: 0; color: var(--muted); flex: 1; min-width: 260px; }
+  /* Two-column layout: controls on the left, charts on the right */
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    padding: 20px 28px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; }   /* stack on small screens */
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .panel h2 {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .panel h2 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+  /* Small toolbars inside panel headings (toggles, export buttons) */
+  .tools { display: flex; gap: 8px; align-items: center; font-weight: 400; font-size: 12px; color: var(--muted); margin-left: auto; }
+  .tools label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+  .tools select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 3px 6px; font-size: 12px; max-width: 180px;
+  }
+  .mini {
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 12px; white-space: nowrap;
+  }
+  .mini:hover { color: var(--text); border-color: var(--accent); }
+  .mini:disabled { opacity: 0.35; cursor: not-allowed; }
+  .mini:disabled:hover { color: var(--muted); border-color: var(--line); }
+  /* ---------- Scenario cards (one per parameter set) ---------- */
+  .scenario {
+    background: var(--panel-2);
+    border-left: 5px solid;          /* colour set in JS to match chart line */
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .scenario-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  .scenario-head input[type="text"] {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--line);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+  }
+  .scenario-head .actions { display: flex; gap: 4px; }
+  .scenario-head button {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    min-width: 26px;
+  }
+  .scenario-head button:hover { color: var(--text); border-color: var(--accent); }
+  .scenario-head button.remove:hover { color: var(--danger); border-color: var(--danger); }
+  .scenario-head button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .scenario-head button:disabled:hover { color: var(--muted); border-color: var(--line); }
+  .scenario-head button.collapse { border: none; padding: 2px 4px; font-size: 11px; }
+  /* Collapsed card: only the header and a one-line summary are visible */
+  .scenario.collapsed .body { display: none; }
+  .scenario .summary { display: none; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .scenario.collapsed .summary { display: block; }
+  .scenario.collapsed .scenario-head { margin-bottom: 4px; }
+  /* Each parameter row: label on top, slider + number box below */
+  .control { margin: 8px 0; }
+  .control label {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+  .control label .val { color: var(--text); font-variant-numeric: tabular-nums; }
+  .control .row { display: flex; gap: 8px; align-items: center; }
+  .control input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+    /* taller hit area makes the thumb easier to grab, especially on touch */
+    height: 22px;
+    touch-action: pan-y;
+  }
+  .control input[type="number"] {
+    width: 92px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    transition: border-color .15s;
+  }
+  .control input[type="number"]:focus { outline: none; border-color: var(--accent); }
+  /* Typed value is outside the allowed range (it is clamped when you leave the field) */
+  .control input[type="number"].out-of-range { border-color: var(--danger); }
+  .control input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .control.check { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .btn-primary {
+    flex: 1;
+    padding: 10px;
+    background: var(--accent);
+    color: #08131d;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-primary[hidden] { display: none; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-secondary {
+    padding: 10px 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--accent); }
+  .btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-secondary:disabled:hover { color: var(--muted); border-color: var(--line); }
+  kbd {
+    font-family: inherit; font-size: 11px; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px;
+  }
+  /* ---------- Charts & stats ---------- */
+  .charts { display: flex; flex-direction: column; gap: 20px; }
+  canvas { width: 100%; display: block; }
+  #compoundChart, #sweepChart { cursor: crosshair; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .stat-card {
+    background: var(--panel-2);
+    border-top: 4px solid;           /* colour set in JS */
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat-card h3 { margin: 0 0 8px 0; font-size: 14px; }
+  .stat-card .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 12.5px;
+  }
+  .stat-card .kv:last-child { border-bottom: none; }
+  .stat-card .kv span:first-child { color: var(--muted); }
+  /* Rows with an explanation get a dotted underline + help cursor; the
+     explanation itself is the native tooltip (title attribute). */
+  .stat-card .kv span[title] { cursor: help; text-decoration: underline dotted var(--line); text-underline-offset: 3px; }
+  .stat-card .kv b { font-weight: 600; text-align: right; white-space: nowrap; }
+  .warn { color: var(--danger); }
+  .good { color: var(--ok); }
+  .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0 0; line-height: 1.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 12px; height: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+    background: currentColor;
+  }
+  .legend span.nobar::before { display: none; }
+  /* Cycle-depth explainer sketch */
+  .explainer { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .explainer svg { width: 100%; max-width: 340px; height: auto; display: block; margin-bottom: 6px; }
+  .explainer p { margin: 0; }
+  /* Sweep controls */
+  .sweep-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .sweep-controls label { display: flex; align-items: center; gap: 6px; }
+  .sweep-controls select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 6px; font-size: 12px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--panel-2); border: 1px solid var(--accent); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grid Trading Strategy Dashboard</h1>
+  <p>Buy when price falls <b>x%</b>, sell when it rises <b>y%</b>. Adjust parameters and watch the analysis update live.</p>
+  <div class="tools">
+    <button class="mini" id="copyLink" title="Copy a link that reproduces the current scenarios">🔗 Copy link</button>
+  </div>
+</header>
+<div class="layout">
+  <!-- ==================== LEFT COLUMN: CONTROLS ==================== -->
+  <div>
+    <div class="panel">
+      <h2>Scenarios <small>up to 6 parameter sets</small>
+        <span class="tools"><button class="mini" id="toggleAll">Collapse all</button></span></h2>
+      <!-- Scenario cards are injected here by JavaScript -->
+      <div id="scenarios"></div>
+      <div class="btn-row">
+        <button class="btn-primary" id="addScenario">+ Add scenario</button>
+        <button class="btn-secondary" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+        <button class="btn-secondary" id="redoBtn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">↷</button>
+        <button class="btn-secondary" id="resetScenarios" title="Discard all changes and restore the two default scenarios">Reset</button>
+      </div>
+      <p class="hint">
+        Each scenario gets its own colour. All charts update instantly as you drag sliders.
+        Sliders for $ amounts and % triggers use a logarithmic scale so small values are easy to
+        hit; type an exact value in the box or use <kbd>↑</kbd>/<kbd>↓</kbd> to step it.
+        Double-click a slider to reset that value to its default. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes
+        the last change. Your scenarios are saved in this browser and in the page URL automatically.
+      </p>
+      <div class="explainer hint">
+        <svg viewBox="0 0 320 90" aria-label="Sketch: cycle depth 1 versus cycle depth 3">
+          <g font-size="11" fill="#8a97b1" font-family="system-ui, sans-serif">
+            <text x="4" y="11">depth 1</text><text x="174" y="11">depth 3</text>
+          </g>
+          <!-- start price line -->
+          <line x1="4" y1="30" x2="136" y2="30" stroke="#8a97b1" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="174" y1="24" x2="316" y2="24" stroke="#8a97b1" stroke-dasharray="3 3" stroke-width="1"/>
+          <!-- depth 1: shallow zig-zag, one buy then one sell, repeated -->
+          <polyline points="6,30 26,52 46,30 66,52 86,30 106,52 126,30" fill="none" stroke="#e6ecf5" stroke-width="1.5"/>
+          <g fill="#ff6b6b"><circle cx="26" cy="52" r="3.5"/><circle cx="66" cy="52" r="3.5"/><circle cx="106" cy="52" r="3.5"/></g>
+          <g fill="#7bd88f"><circle cx="46" cy="30" r="3.5"/><circle cx="86" cy="30" r="3.5"/><circle cx="126" cy="30" r="3.5"/></g>
+          <!-- depth 3: three buys on the way down, three sells on the way back up -->
+          <polyline points="176,24 196,40 216,56 236,72 256,56 276,40 296,24 314,12" fill="none" stroke="#e6ecf5" stroke-width="1.5"/>
+          <g fill="#ff6b6b"><circle cx="196" cy="40" r="3.5"/><circle cx="216" cy="56" r="3.5"/><circle cx="236" cy="72" r="3.5"/></g>
+          <g fill="#7bd88f"><circle cx="256" cy="56" r="3.5"/><circle cx="276" cy="40" r="3.5"/><circle cx="296" cy="24" r="3.5"/></g>
+          <g font-size="10" fill="#8a97b1" font-family="system-ui, sans-serif">
+            <circle cx="8" cy="80" r="3" fill="#ff6b6b"/><text x="14" y="84">buy</text>
+            <circle cx="44" cy="80" r="3" fill="#7bd88f"/><text x="50" y="84">sell</text>
+            <text x="96" y="84">- - - grid start price</text>
+          </g>
+        </svg>
+        <p><b>Cycle depth</b> = how many positions get bought (one ladder step at a time)
+          before the price bounces and they are all sold again. Depth 1 = a shallow
+          oscillating market where every dip is bought and immediately sold. Depth = max
+          positions = a full drawdown that fills the whole grid, then a complete recovery.</p>
+      </div>
+    </div>
+  </div>
+  <!-- ==================== RIGHT COLUMN: VISUALS ==================== -->
+  <div class="charts">
+    <!-- Key numbers for each scenario -->
+    <div class="panel">
+      <h2>Key figures <small>hover a label for its definition</small>
+        <span class="tools"><button class="mini" id="csvStats" title="Download the key figures of all scenarios as CSV">⤓ CSV</button></span></h2>
+      <div class="stats-grid" id="stats"></div>
+    </div>
+    <!-- Chart 1: Price ladder / drawdown coverage -->
+    <div class="panel">
+      <h2>Price ladder &amp; drawdown coverage
+        <small>price indexed to 100 at the moment the grid starts</small>
+        <span class="tools"><button class="mini" data-png="ladderChart" title="Download this chart as PNG">⤓ PNG</button></span></h2>
+      <div class="legend">
+        <span style="color:#ff6b6b">Buy level (one per position)</span>
+        <span style="color:#7bd88f">Sell level for that position</span>
+        <span style="color:#8a97b1">Shaded = drawdown your positions can absorb</span>
+      </div>
+      <canvas id="ladderChart" height="420"></canvas>
+      <p class="hint">
+        Each red tick is where a buy triggers (each one x% below the previous). The green tick
+        to its right is where that same position sells (y% above its buy). The lowest red tick
+        shows the maximum drawdown the grid can keep buying into before you run out of positions.
+      </p>
+    </div>
+    <!-- Chart 2: Compounding simulation -->
+    <div class="panel">
+      <h2>Compounding simulation
+        <small>trading capital after every executed trade</small>
+        <span class="tools">
+          <label title="Logarithmic value axis: equal vertical distance = equal % growth. Useful when one scenario dwarfs the others."><input type="checkbox" id="logY"> Log scale</label>
+          <label title="Stretch every scenario to the full width so their shapes can be compared even when one needs far more trades."><input type="checkbox" id="normX"> Normalise X</label>
+          <button class="mini" id="csvHistory" title="Download the simulated capital after every trade as CSV">⤓ CSV</button>
+          <button class="mini" data-png="compoundChart" title="Download this chart as PNG">⤓ PNG</button>
+        </span></h2>
+      <div class="legend" id="compoundLegend"></div>
+      <canvas id="compoundChart" height="380"></canvas>
+      <p class="hint">
+        Solid line = trading capital (free liquidity + money sitting in open positions).
+        Dotted line = trading capital <i>plus</i> banked profit. Horizontal dashed line = target.
+        Hover over the chart to read exact values.
+      </p>
+    </div>
+    <!-- Chart 3: Speed of compounding (bar chart) -->
+    <div class="panel">
+      <h2>Speed of compounding
+        <small>how many trades until the target is hit</small>
+        <span class="tools"><button class="mini" data-png="speedChart" title="Download this chart as PNG">⤓ PNG</button></span></h2>
+      <canvas id="speedChart" height="260"></canvas>
+    </div>
+    <!-- Chart 4: Sensitivity sweep -->
+    <div class="panel">
+      <h2>Sensitivity sweep
+        <small>how the outcome changes when one parameter is varied</small>
+        <span class="tools"><button class="mini" data-png="sweepChart" title="Download this chart as PNG">⤓ PNG</button></span></h2>
+      <div class="sweep-controls">
+        <label>Scenario <select id="sweepBase"></select></label>
+        <label>Vary <select id="sweepParam"></select></label>
+        <label>Show <select id="sweepMetric"></select></label>
+      </div>
+      <div class="legend" id="sweepLegend"></div>
+      <canvas id="sweepChart" height="300"></canvas>
+      <p class="hint">
+        Every other parameter is held at the scenario's current value; the vertical dashed line
+        marks the current setting. Hollow red markers along the top mean the target was not
+        reached for that value. Hover to read exact numbers.
+      </p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<!-- =====================================================================
+     JAVASCRIPT
+     Structure of this script:
+       1. Configuration & helpers       (colours, number formatting, ticks)
+       2. Scenario state + UI builder   (the cards on the left)
+       3. Persistence, URL sharing & undo
+       4. Strategy maths                (ladder levels, bounce needed, fees...)
+       5. Trading simulation            (the compounding engine)
+       6. Chart drawing                 (ladder, line chart, bar chart, sweep)
+       7. Key-figure cards & exports
+       8. Main render loop              (ties it all together)
+     ===================================================================== -->
+<script>
+"use strict";
+/* ---------------------------------------------------------------------
+   1. CONFIGURATION & HELPERS
+   --------------------------------------------------------------------- */
+// Colour palette: each scenario takes the first colour not already in use.
+const PALETTE = ["#4fc3f7", "#ffb74d", "#ba68c8", "#81c784", "#f06292", "#fff176"];
+// Safety valve: the simulation stops after this many trades even if the
+// target has not been reached (e.g. when 100% of profit is banked, or fees
+// eat the whole profit so the capital can never grow).
+const MAX_TRADES = 20000;
+// Format a number as currency, e.g. 12345.678 -> "$12,345.68"
+function fmtMoney(v) {
+  return "$" + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+// Same without cents, e.g. 12345.678 -> "$12,346" (used on chart axes)
+function fmtMoneyShort(v) { return "$" + Math.round(v).toLocaleString(); }
+// Format a fraction as a percentage, e.g. 0.1234 -> "12.34%"
+function fmtPct(fraction, decimals = 2) {
+  return (fraction * 100).toFixed(decimals) + "%";
+}
+// Clamp a number between a minimum and a maximum
+function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+// Pick "nice" tick values (multiples of 1, 2 or 5 x 10^n) covering [lo, hi]
+// so axes read $5,000 / $10,000 instead of $5,262 / $10,524.
+function niceRange(lo, hi, approxCount) {
+  if (hi === lo) hi = lo + (Math.abs(lo) || 1);
+  const raw = (hi - lo) / approxCount;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+  const start = Math.floor(lo / step + 1e-9) * step, end = Math.ceil(hi / step - 1e-9) * step;
+  const ticks = [];
+  for (let v = start; v <= end + step * 1e-9; v += step) ticks.push(parseFloat(v.toFixed(10)));
+  return { ticks, lo: start, hi: end, step };
+}
+function niceTicks(max, approxCount) { return niceRange(0, max, approxCount).ticks; }
+// Logarithmic axes: round a value down/up to the nearest 1-2-5 x 10^n and
+// list all such values inside a range.
+function snap125(v, up) {
+  const e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e);
+  const steps = [1, 2, 5, 10];
+  const pick = up ? steps.find(x => x >= m - 1e-9) : steps.slice().reverse().find(x => x <= m + 1e-9);
+  return pick * Math.pow(10, e);
+}
+function logTicks(lo, hi) {
+  const ticks = [];
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+    [1, 2, 5].forEach(m => { const v = m * Math.pow(10, e); if (v >= lo * 0.999 && v <= hi * 1.001) ticks.push(v); });
+  // Thin out to powers of ten when the axis would get crowded
+  return ticks.length > 10 ? ticks.filter(v => Math.abs(Math.log10(v) % 1) < 1e-9) : ticks;
+}
+// Avoid breaking the markup if a scenario is named e.g. <b>
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+// Trigger a file download in the browser
+function downloadBlob(filename, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// Turn an array of rows (arrays) into CSV text, quoting where necessary
+function toCSV(rows) {
+  const cell = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return rows.map(r => r.map(cell).join(",")).join("\n");
+}
+// Small non-blocking confirmation message at the bottom of the screen
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+/* ---------------------------------------------------------------------
+   2. SCENARIO STATE + UI BUILDER
+   A "scenario" is one complete set of parameters. We keep them all in
+   the `scenarios` array. Whenever any input changes we update the
+   matching object and schedule a render() to redraw everything.
+   --------------------------------------------------------------------- */
+let nextId = 1;            // used to give each scenario a unique id
+const scenarios = [];      // the list of all current scenarios
+// Create a scenario object with sensible default values.
+// `overrides` lets us tweak some values for the second default scenario.
+function makeScenario(overrides = {}) {
+  const id = nextId++;
+  // Pick the first palette colour no other scenario is using, so colours
+  // stay unique even after scenarios have been removed and re-added.
+  const used = new Set(scenarios.map(s => s.color));
+  const color = PALETTE.find(c => !used.has(c)) || PALETTE[(id - 1) % PALETTE.length];
+  // Never let overrides wipe out the identity fields with undefined values
+  overrides = Object.fromEntries(Object.entries(overrides).filter(([k, v]) => v !== undefined && k !== "id" && k !== "color"));
+  return Object.assign({
+    id,
+    name: "Scenario " + id,
+    color,
+    sellPct: 2,            // % rise that triggers a sell
+    buyPct: 2,             // % drop that triggers a buy
+    maxPositions: 10,      // maximum concurrent open positions
+    bankPct: 20,           // % of each trade's profit removed ("banked")
+    startLiquidity: 10000, // starting trading liquidity in $
+    targetLiquidity: 20000,// target liquidity in $
+    cycleDepth: 1,         // positions bought per cycle before they're all sold
+    feePct: 0.1,           // fee + slippage per side, % of trade value
+    includeBanked: false,  // count banked money towards the target?
+    collapsed: false,      // UI only: card folded to a one-line summary
+  }, overrides);
+}
+// Descriptions of every slider/number control we want on a scenario card.
+// Keeping them in a list means we can build the HTML in a loop instead of
+// writing the same markup eight times.
+//   scale: "log" means the slider track is logarithmic. This matters for
+//   controls whose useful range spans several orders of magnitude ($100 to
+//   $1,000,000): on a linear track $10,000 would sit 2 px from the left edge.
+//   fmt: how the value is shown in the label next to the control name.
+const CONTROLS = [
+  { key: "sellPct",        label: "Sell trigger (% rise)",            min: 0.1, max: 50,      step: 0.1,  scale: "log",    fmt: v => v.toFixed(1) + "%" },
+  { key: "buyPct",         label: "Buy trigger (% drop)",             min: 0.1, max: 50,      step: 0.1,  scale: "log",    fmt: v => v.toFixed(1) + "%" },
+  { key: "maxPositions",   label: "Max number of positions",          min: 1,   max: 50,      step: 1,    scale: "linear", fmt: v => v + " pos." },
+  { key: "bankPct",        label: "% of profit to bank",              min: 0,   max: 100,     step: 1,    scale: "linear", fmt: v => v + "%" },
+  { key: "startLiquidity", label: "Starting liquidity ($)",           min: 100, max: 1000000, step: 100,  scale: "log",    fmt: v => fmtMoneyShort(v) },
+  { key: "targetLiquidity",label: "Target liquidity ($)",             min: 100, max: 5000000, step: 100,  scale: "log",    fmt: v => fmtMoneyShort(v) },
+  { key: "cycleDepth",     label: "Cycle depth (positions per cycle)",min: 1,   max: 50,      step: 1,    scale: "linear", fmt: v => v + " pos." },
+  { key: "feePct",         label: "Fee + slippage per side (%)",      min: 0,   max: 2,       step: 0.01, scale: "linear", fmt: v => v.toFixed(2) + "%" },
+];
+const CONTROL_BY_KEY = Object.fromEntries(CONTROLS.map(c => [c.key, c]));
+// The upper bound of a control for a given scenario (cycle depth depends on max positions)
+const maxFor = (c, s) => c.key === "cycleDepth" ? s.maxPositions : c.max;
+// Every <input type="range"> is driven through these helpers so that the
+// slider position and the real value stay separate. For linear controls
+// the track is in real units; for log controls it is an abstract
+// 0..SLIDER_STEPS track mapped through an exponential curve.
+const SLIDER_STEPS = 1000;
+function sliderToValue(c, pos, max = c.max) {
+  if (c.scale !== "log") return pos;            // linear track is in real units
+  const v = c.min * Math.pow(max / c.min, pos / SLIDER_STEPS);
+  // Keep 3 significant digits so the log slider yields "round" values
+  // such as 12,300 rather than 12,345.6789 while still honouring the step.
+  const mag = Math.pow(10, Math.floor(Math.log10(v)) - 2);
+  return Math.round(v / mag) * mag;
+}
+function valueToSlider(c, v, max = c.max) {
+  v = clamp(v, c.min, max);
+  if (c.scale !== "log") return v;              // linear track is in real units
+  return Math.log(v / c.min) / Math.log(max / c.min) * SLIDER_STEPS;
+}
+// Snap a value to the control's step and range. Uses a small epsilon so
+// that 0.3 / 0.1 (which is 2.9999...) still rounds to 3 steps.
+function snap(c, v, max = c.max) {
+  v = Math.round(v / c.step + 1e-9) * c.step;
+  v = parseFloat(v.toFixed(6));          // strip float noise like 2.3000000000000003
+  return clamp(v, c.min, max);
+}
+// The defaults are used for "double-click to reset" on each slider.
+const DEFAULTS = makeScenario();
+nextId = 1;
+// One-line description of a scenario, shown when its card is collapsed
+function summarise(s) {
+  return `↓${s.buyPct}% / ↑${s.sellPct}% · ${s.maxPositions} pos · depth ${s.cycleDepth} · bank ${s.bankPct}% · fee ${s.feePct}% · ${fmtMoneyShort(s.startLiquidity)} → ${fmtMoneyShort(s.targetLiquidity)}`;
+}
+// Build (or rebuild) all the scenario cards in the left panel.
+// This is only called when scenarios are added, removed or reset. Changes
+// to a single value update the existing inputs in place (see below) so
+// that a slider is never destroyed while the user is dragging it.
+function buildScenarioCards() {
+  const container = document.getElementById("scenarios");
+  container.innerHTML = "";   // wipe and rebuild - simple and reliable
+  scenarios.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "scenario" + (s.collapsed ? " collapsed" : "");
+    card.style.borderLeftColor = s.color;
+    // --- Header: fold toggle + editable name + duplicate / remove buttons ---
+    const head = document.createElement("div");
+    head.className = "scenario-head";
+    head.innerHTML = `
+      <button class="collapse" title="Collapse / expand" aria-label="Collapse or expand this scenario">${s.collapsed ? "▶" : "▼"}</button>
+      <input type="text" value="${escapeHtml(s.name)}" title="Click to rename" aria-label="Scenario name">
+      <div class="actions">
+        <button class="dup" title="Duplicate this scenario" aria-label="Duplicate this scenario"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="7" height="7" rx="1"/><path d="M4 4h6v6H4z" fill="var(--panel-2)"/></svg></button>
+        <button class="remove" title="Remove this scenario" aria-label="Remove this scenario">✕</button>
+      </div>`;
+    const summary = document.createElement("div");
+    summary.className = "summary";
+    summary.textContent = summarise(s);
+    head.querySelector(".collapse").addEventListener("click", () => {
+      s.collapsed = !s.collapsed;
+      card.classList.toggle("collapsed", s.collapsed);
+      head.querySelector(".collapse").textContent = s.collapsed ? "▶" : "▼";
+      summary.textContent = summarise(s);
+      updateToggleAll();
+      saveScenarios();
+    });
+    const nameInput = head.querySelector("input");
+    nameInput.addEventListener("input", () => { s.name = nameInput.value; scheduleRender(); });
+    nameInput.addEventListener("change", commitHistory);
+    head.querySelector(".dup").addEventListener("click", () => {
+      if (scenarios.length >= PALETTE.length) return;
+      const copy = makeScenario(Object.assign({}, s, { name: s.name + " copy", collapsed: false }));
+      scenarios.splice(scenarios.indexOf(s) + 1, 0, copy);
+      buildScenarioCards();
+      scheduleRender();
+      commitHistory();
+    });
+    head.querySelector(".dup").disabled = scenarios.length >= PALETTE.length;
+    const removeBtn = head.querySelector(".remove");
+    removeBtn.disabled = scenarios.length === 1;        // always keep at least one
+    removeBtn.addEventListener("click", () => {
+      if (scenarios.length === 1) return;
+      scenarios.splice(scenarios.indexOf(s), 1);
+      buildScenarioCards();
+      scheduleRender();
+      commitHistory();
+    });
+    card.appendChild(head);
+    card.appendChild(summary);
+    const body = document.createElement("div");
+    body.className = "body";
+    // --- One slider + number box per control definition ---
+    // `inputs` remembers each control's elements so that other controls on
+    // the same card can update them (maxPositions -> cycleDepth's max).
+    const inputs = {};
+    CONTROLS.forEach(c => {
+      const wrap = document.createElement("div");
+      wrap.className = "control";
+      const maxOf = () => maxFor(c, s);
+      wrap.innerHTML = `
+        <label><span>${c.label}</span><span class="val"></span></label>
+        <div class="row">
+          <input type="range" aria-label="${c.label}" title="Double-click to reset to ${c.fmt(DEFAULTS[c.key])}">
+          <input type="number" min="${c.min}" max="${maxOf()}" step="${c.step}" inputmode="decimal" aria-label="${c.label}">
+        </div>`;
+      const range = wrap.querySelector("input[type=range]");
+      const num   = wrap.querySelector("input[type=number]");
+      const val   = wrap.querySelector(".val");
+      // Push the scenario's value into the widgets. `skipNum` leaves the
+      // number box alone so we never overwrite what the user is typing.
+      const refresh = (skipNum = false, skipRange = false) => {
+        const max = maxOf();
+        // Linear sliders use the real units so the browser's own keyboard
+        // handling (arrows, Home/End) steps by exactly one `step`. Log
+        // sliders use an abstract 0..SLIDER_STEPS track (see sliderToValue).
+        // Attributes are only written when they really change - rewriting
+        // them mid-drag can make some browsers drop the drag.
+        if (!skipRange) {
+          const want = c.scale === "log" ? [0, SLIDER_STEPS, 1] : [c.min, max, c.step];
+          if (+range.min !== want[0]) range.min = want[0];
+          if (+range.max !== want[1]) range.max = want[1];
+          if (+range.step !== want[2]) range.step = want[2];
+          const pos = valueToSlider(c, s[c.key], max);
+          if (Math.abs(+range.value - pos) > 1e-9) range.value = pos;
+        }
+        if (+num.max !== max) num.max = max;
+        if (!skipNum) { num.value = s[c.key]; num.classList.remove("out-of-range"); }
+        val.textContent = c.fmt(s[c.key]);
+      };
+      inputs[c.key] = { refresh };
+      // Store a new value in the scenario and update dependent controls.
+      const commit = (v, skipNum, skipRange) => {
+        s[c.key] = v;
+        refresh(skipNum, skipRange);
+        // Keep cycleDepth valid if maxPositions shrinks below it
+        if (c.key === "maxPositions") {
+          s.cycleDepth = clamp(s.cycleDepth, 1, s.maxPositions);
+          inputs.cycleDepth.refresh();
+        }
+        summary.textContent = summarise(s);
+        scheduleRender();
+      };
+      // Slider: convert track position -> value, snap to step, commit.
+      // A pointer drag switches the charts to fast low-resolution drawing
+      // (see prepCanvas); the slider element itself is never touched while
+      // it is being dragged - the browser owns it until the pointer is released.
+      range.addEventListener("pointerdown", () => setInteractive(true));
+      range.addEventListener("input", () => commit(snap(c, sliderToValue(c, +range.value, maxOf()), maxOf()), false, true));
+      // `change` fires once when the drag ends - that is one undo step.
+      range.addEventListener("change", commitHistory);
+      // Double-click on the slider resets the control to its default value.
+      range.addEventListener("dblclick", () => { commit(snap(c, DEFAULTS[c.key], maxOf())); commitHistory(); });
+      // On log sliders one track notch can be smaller than one step, so
+      // handle the keyboard ourselves: arrows = 1 step, PageUp/Down = 10 steps.
+      if (c.scale === "log") range.addEventListener("keydown", e => {
+        const dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+        if (e.key === "Home") commit(c.min);
+        else if (e.key === "End") commit(maxOf());
+        else if (dir) commit(snap(c, s[c.key] + dir * c.step, maxOf()));
+        else return;
+        e.preventDefault();
+        commitHistory();
+      });
+      // Number box while typing: accept the value live if it is usable,
+      // but never rewrite the field (that would eat "0." or "5" -> "100").
+      num.addEventListener("input", () => {
+        const v = parseFloat(num.value);
+        if (isNaN(v)) return;
+        const inRange = v >= c.min && v <= maxOf();
+        num.classList.toggle("out-of-range", !inRange);
+        if (inRange) commit(snap(c, v, maxOf()), true);
+      });
+      // Number box on blur / Enter: clamp, snap to the step and tidy up.
+      num.addEventListener("change", () => {
+        const v = parseFloat(num.value);
+        commit(isNaN(v) ? s[c.key] : snap(c, v, maxOf()));
+        commitHistory();
+      });
+      num.addEventListener("keydown", e => { if (e.key === "Enter") num.blur(); });
+      refresh();
+      body.appendChild(wrap);
+    });
+    // --- Checkbox: include banked money in target? ---
+    const chk = document.createElement("div");
+    chk.className = "control check";
+    chk.innerHTML = `<input type="checkbox" id="inc${s.id}" ${s.includeBanked ? "checked" : ""}>
+                     <label for="inc${s.id}">Count banked profit towards target</label>`;
+    chk.querySelector("input").addEventListener("change", e => { s.includeBanked = e.target.checked; scheduleRender(); commitHistory(); });
+    body.appendChild(chk);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+  // Hide the "add" button when we reach the palette limit
+  document.getElementById("addScenario").hidden = scenarios.length >= PALETTE.length;
+  updateToggleAll();
+  fillSweepBaseSelect();
+}
+// "Collapse all" / "Expand all" in the panel heading
+function updateToggleAll() {
+  const btn = document.getElementById("toggleAll");
+  const allCollapsed = scenarios.every(s => s.collapsed);
+  btn.textContent = allCollapsed ? "Expand all" : "Collapse all";
+  btn.style.display = scenarios.length > 1 ? "" : "none";
+}
+document.getElementById("toggleAll").addEventListener("click", () => {
+  const collapse = !scenarios.every(s => s.collapsed);
+  scenarios.forEach(s => s.collapsed = collapse);
+  buildScenarioCards();
+  saveScenarios();
+});
+/* ---------------------------------------------------------------------
+   3. PERSISTENCE, URL SHARING & UNDO
+   - localStorage remembers the scenarios between visits.
+   - The URL hash always describes the current scenarios, so copying the
+     address bar (or the "Copy link" button) shares the exact setup.
+     A hash in the URL wins over localStorage when the page loads.
+   - Undo/redo keeps snapshots of the scenario list.
+   --------------------------------------------------------------------- */
+const STORAGE_KEY = "gridDashboard.scenarios.v1";
+const VIEW_KEY = "gridDashboard.view.v1";
+// Chart/view options that are not part of any scenario
+const view = { logY: false, normX: false, sweepBase: "all", sweepParam: "sellPct", sweepMetric: "trades" };
+// Compact hash: one scenario per ';', fields per ',' in CONTROLS order,
+// then includeBanked (0/1) and the URL-encoded name.
+function encodeScenarios() {
+  const parts = scenarios.map(s => [...CONTROLS.map(c => s[c.key]), s.includeBanked ? 1 : 0, encodeURIComponent(s.name)].join(","));
+  let hash = "s=" + parts.join(";");
+  if (view.logY) hash += "&log=1";
+  if (view.normX) hash += "&norm=1";
+  return hash;
+}
+function decodeScenarios(hash) {
+  const params = {};
+  hash.replace(/^#/, "").split("&").forEach(kv => { const i = kv.indexOf("="); if (i > 0) params[kv.slice(0, i)] = kv.slice(i + 1); });
+  if (!params.s) return false;
+  const list = [];
+  params.s.split(";").forEach(part => {
+    const f = part.split(",");
+    if (f.length < 2) return;
+    const raw = {};
+    CONTROLS.forEach((c, i) => { if (f[i] !== undefined && f[i] !== "") raw[c.key] = parseFloat(f[i]); });
+    if (f[CONTROLS.length] !== undefined) raw.includeBanked = f[CONTROLS.length] === "1";
+    if (f[CONTROLS.length + 1] !== undefined) { try { raw.name = decodeURIComponent(f[CONTROLS.length + 1]); } catch (e) { /* keep default */ } }
+    list.push(raw);
+  });
+  if (!list.length) return false;
+  replaceScenarios(list);
+  view.logY = params.log === "1";
+  view.normX = params.norm === "1";
+  return true;
+}
+// Replace the scenario list with plain objects (from storage, URL or undo),
+// validating every value against its control definition.
+function replaceScenarios(rawList) {
+  scenarios.length = 0;
+  nextId = 1;
+  const list = rawList.slice(0, PALETTE.length);
+  // Keep the saved colours where possible (first come, first served) so a
+  // scenario does not change colour after a reload or an undo.
+  const usedColors = new Set();
+  const colors = list.map(raw => (PALETTE.includes(raw.color) && !usedColors.has(raw.color)) ? (usedColors.add(raw.color), raw.color) : null);
+  const usedIds = new Set();
+  list.forEach((raw, i) => {
+    const s = makeScenario(raw);
+    s.color = colors[i] || PALETTE.find(c => !usedColors.has(c));
+    usedColors.add(s.color);
+    // Keep the saved id as well (it links collapsed state, sweep selection...)
+    if (Number.isInteger(raw.id) && raw.id > 0 && !usedIds.has(raw.id)) s.id = raw.id;
+    usedIds.add(s.id);
+    // Scenarios saved before fees existed should keep producing the same numbers
+    if (raw.feePct === undefined) s.feePct = 0;
+    CONTROLS.forEach(c => { const v = Number(s[c.key]); s[c.key] = snap(c, isFinite(v) ? v : DEFAULTS[c.key]); });
+    s.cycleDepth = clamp(s.cycleDepth, 1, s.maxPositions);
+    s.includeBanked = !!s.includeBanked;
+    s.collapsed = !!s.collapsed;
+    s.name = String(s.name ?? "").slice(0, 60) || ("Scenario " + s.id);
+    scenarios.push(s);
+  });
+  nextId = Math.max(nextId, ...scenarios.map(s => s.id + 1));
+}
+// Saving is debounced: while a slider is being dragged we render every
+// frame, but there is no point writing to localStorage 60 times a second.
+let saveTimer = null;
+function saveScenarios() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ scenarios }));
+      localStorage.setItem(VIEW_KEY, JSON.stringify(view));
+    } catch (e) { /* private mode etc. */ }
+    history.replaceState(null, "", "#" + encodeScenarios());
+  }, 300);
+}
+function loadScenarios() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY));
+    if (v && typeof v === "object") Object.assign(view, v);
+  } catch (e) { /* ignore */ }
+  if (location.hash.length > 1 && decodeScenarios(location.hash)) return true;
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!data || !Array.isArray(data.scenarios) || data.scenarios.length === 0) return false;
+    replaceScenarios(data.scenarios);
+    return true;
+  } catch (e) { return false; }
+}
+function loadDefaults() {
+  scenarios.length = 0;
+  nextId = 1;
+  // Start with two contrasting scenarios so the comparison is obvious
+  scenarios.push(makeScenario());
+  scenarios.push(makeScenario({ sellPct: 3, buyPct: 3, maxPositions: 6, bankPct: 50, cycleDepth: 3 }));
+}
+// ---- Undo / redo ----------------------------------------------------
+// `committed` is the JSON snapshot of the last settled state. Each time a
+// change is finished (drag released, number box left, checkbox toggled,
+// scenario added/removed) commitHistory() compares the current state with
+// it and, if different, pushes the old snapshot onto the undo stack.
+const undoStack = [], redoStack = [];
+const MAX_UNDO = 100;
+const snapshot = () => JSON.stringify(scenarios.map(s => { const { collapsed, ...rest } = s; return rest; }));
+let committed = null;
+function commitHistory() {
+  const now = snapshot();
+  if (now === committed) return;
+  if (committed !== null) { undoStack.push(committed); if (undoStack.length > MAX_UNDO) undoStack.shift(); }
+  redoStack.length = 0;
+  committed = now;
+  updateUndoButtons();
+}
+function restoreSnapshot(json) {
+  const collapsedById = Object.fromEntries(scenarios.map(s => [s.id, s.collapsed]));
+  replaceScenarios(JSON.parse(json).map(s => Object.assign(s, { collapsed: !!collapsedById[s.id] })));
+  committed = json;
+  buildScenarioCards();
+  scheduleRender();
+  updateUndoButtons();
+}
+function undo() { if (!undoStack.length) return; redoStack.push(committed); restoreSnapshot(undoStack.pop()); toast("Undone"); }
+function redo() { if (!redoStack.length) return; undoStack.push(committed); restoreSnapshot(redoStack.pop()); toast("Redone"); }
+function updateUndoButtons() {
+  document.getElementById("undoBtn").disabled = undoStack.length === 0;
+  document.getElementById("redoBtn").disabled = redoStack.length === 0;
+}
+document.getElementById("undoBtn").addEventListener("click", undo);
+document.getElementById("redoBtn").addEventListener("click", redo);
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  // Leave native text editing alone while the user is renaming a scenario
+  if (e.target.matches("input[type=text]")) return;
+  const k = e.key.toLowerCase();
+  if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+});
+// ---- Copy link --------------------------------------------------------
+document.getElementById("copyLink").addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + "#" + encodeScenarios();
+  history.replaceState(null, "", url);
+  try { await navigator.clipboard.writeText(url); toast("Link copied to clipboard"); }
+  catch (e) { prompt("Copy this link:", url); }
+});
+/* ---------------------------------------------------------------------
+   4. STRATEGY MATHS (no simulation, pure formulas)
+   Price is indexed so that the grid starts at 100.
+   Position k (k = 1..N) is bought after k successive drops of x%:
+        buyLevel_k  = 100 * (1 - x)^k
+   and it sells when price rises y% above its own buy level:
+        sellLevel_k = buyLevel_k * (1 + y)
+   Fees: a fee of f (fraction) is paid on the buy (on the cost) and on the
+   sell (on the proceeds = cost * (1 + y)), so a round trip costs
+        f * cost + f * cost * (1 + y)  =  cost * f * (2 + y)
+   --------------------------------------------------------------------- */
+function analyse(s) {
+  const x = s.buyPct / 100;      // buy trigger as a fraction
+  const y = s.sellPct / 100;     // sell trigger as a fraction
+  const f = s.feePct / 100;      // fee + slippage per side as a fraction
+  const N = s.maxPositions;
+  // Build the ladder of buy & sell levels
+  const levels = [];
+  for (let k = 1; k <= N; k++) {
+    const buy = 100 * Math.pow(1 - x, k);
+    levels.push({ k, buy, sell: buy * (1 + y) });
+  }
+  // Total drawdown the grid can absorb before it runs out of positions
+  const maxDrawdown = 1 - Math.pow(1 - x, N);
+  // Bounce needed from the LOWEST buy to sell that lowest position = simply y
+  const bounceOneCycle = y;
+  // Bounce needed from the lowest buy to clear ALL positions (sell the first one too):
+  //   sellLevel_1 / buyLevel_N - 1  =  (1+y) / (1-x)^(N-1) - 1
+  const bounceClearAll = (1 + y) / Math.pow(1 - x, N - 1) - 1;
+  // Net price move after one full "drop x%, rise y%" cycle relative to where it started
+  const netMoveAfterCycle = (1 - x) * (1 + y) - 1;
+  // Fees paid per round trip and what is left of the gross profit y
+  const feePerTrade = f * (2 + y);
+  const netPerTrade = y - feePerTrade;
+  // Profit kept in trading capital per trade (as a fraction of the position
+  // size) after banking. Banking only applies to positive profit.
+  const keptPerTrade = netPerTrade > 0 ? netPerTrade * (1 - s.bankPct / 100) : netPerTrade;
+  // Growth of the whole trading capital after one cycle of `cycleDepth` round-trips.
+  // Each position is 1/N of capital, so d positions earn d/N * kept.
+  const growthPerCycle = (s.cycleDepth / N) * keptPerTrade;
+  return { levels, maxDrawdown, bounceOneCycle, bounceClearAll, netMoveAfterCycle, feePerTrade, netPerTrade, keptPerTrade, growthPerCycle };
+}
+/* ---------------------------------------------------------------------
+   5. TRADING SIMULATION (the compounding engine)
+   We repeatedly play out a "market cycle":
+     1. Price steps down, triggering `cycleDepth` buys one after another.
+        Each buy uses:  freeLiquidity / (maxPositions - currentlyOpen)
+     2. Price bounces, and every open position is sold (last-in, first-out).
+        Each sell returns the position's cost + net profit, where
+          gross       = cost * sellPct
+          fees        = cost * fee * (2 + sellPct)   (buy side + sell side)
+          profit      = gross - fees
+          banked      = max(profit, 0) * bankPct -> leaves the system
+          reinvested  = profit - banked          -> added back to liquidity
+   After every trade we record the state so we can chart it (unless
+   `withHistory` is false - the sensitivity sweep only needs the totals).
+   The loop stops when the target is reached or MAX_TRADES is hit.
+   --------------------------------------------------------------------- */
+function simulate(s, withHistory = true) {
+  const y = s.sellPct / 100;
+  const f = s.feePct / 100;
+  const bank = s.bankPct / 100;
+  const N = s.maxPositions;
+  const depth = clamp(s.cycleDepth, 1, N);
+  let liquidity = s.startLiquidity;   // free cash available to buy with
+  let banked = 0;                     // profit taken out of the system
+  let fees = 0;                       // total fees + slippage paid
+  const open = [];                    // stack of open position costs
+  let openSum = 0;                    // running total of `open` (avoids re-summing every trade)
+  let trades = 0;                     // total buys + sells executed
+  let sells = 0;                      // number of completed round trips
+  let cycles = 0;
+  // The "trading capital" is free cash + money sitting in open positions.
+  // It stays flat on a buy (cash just moves into a position) and grows on a sell.
+  const capital = () => liquidity + openSum;
+  // What number do we compare against the target?
+  const measured = () => capital() + (s.includeBanked ? banked : 0);
+  // History: index = trade number. Flat typed arrays instead of one object
+  // per trade keep a 20,000-trade run at well under a millisecond.
+  const histCap = withHistory ? new Float64Array(MAX_TRADES + 1) : null;
+  const histBank = withHistory ? new Float64Array(MAX_TRADES + 1) : null;
+  const record = withHistory ? () => { histCap[trades] = capital(); histBank[trades] = banked; } : () => {};
+  record();   // trade #0 = initial state
+  let reached = measured() >= s.targetLiquidity;
+  while (!reached && trades < MAX_TRADES) {
+    cycles++;
+    // ---- Step 1: buy `depth` positions as the price ladders down ----
+    for (let i = 0; i < depth && open.length < N; i++) {
+      const slotsAvailable = N - open.length;           // positions still free
+      const size = liquidity / slotsAvailable;          // equal share of free cash
+      liquidity -= size;
+      open.push(size); openSum += size;
+      trades++;
+      record();
+    }
+    // ---- Step 2: price bounces, sell every open position (LIFO) ----
+    while (open.length > 0 && !reached) {
+      const cost = open.pop(); openSum -= cost;
+      const gross = cost * y;                           // assumption: profit == sell trigger %
+      const feeNow = cost * f * (2 + y);                // buy-side + sell-side fees
+      const profit = gross - feeNow;
+      const bankedNow = Math.max(profit, 0) * bank;     // portion removed from trading
+      fees += feeNow;
+      banked += bankedNow;
+      liquidity += cost + (profit - bankedNow);         // original money + reinvested profit
+      trades++;
+      sells++;
+      record();
+      reached = measured() >= s.targetLiquidity;        // check target after each sell
+    }
+  }
+  const history = withHistory ? { n: trades + 1, capital: histCap, banked: histBank } : null;
+  return {
+    history, reached, trades, sells, cycles,
+    finalCapital: capital(), finalBanked: banked, totalFees: fees,
+    // true when the target was already met before any trade happened
+    trivial: reached && trades === 0,
+  };
+}
+/* ---------------------------------------------------------------------
+   6. CHART DRAWING
+   All charts share a small helper that prepares a canvas for crisp
+   drawing on high-DPI screens and returns its 2D context plus size.
+   --------------------------------------------------------------------- */
+// IMPORTANT for smoothness: assigning canvas.width/height throws away the
+// canvas' backing store and allocates a new one. Doing that on every frame
+// (4 canvases x devicePixelRatio^2 pixels) is extremely expensive on
+// high-DPI screens and was the main reason dragging felt sluggish. We now
+// only resize when the CSS size or the pixel ratio actually changed, and
+// otherwise just clear the existing buffer.
+// While a slider is being dragged (`interactive`) we also draw at 1x
+// resolution instead of the screen's pixel ratio: on a 2x "retina" screen
+// that is a quarter of the pixels to rasterise per frame. The moment the
+// drag ends, one final render at full resolution makes everything crisp.
+let interactive = false;
+function setInteractive(on) {
+  if (interactive === on) return;
+  interactive = on;
+  if (!on) scheduleRender();
+}
+window.addEventListener("pointerup", () => setInteractive(false));
+window.addEventListener("pointercancel", () => setInteractive(false));
+window.addEventListener("blur", () => setInteractive(false));
+function prepCanvas(canvas) {
+  const dpr = interactive ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = canvas.clientWidth;                // width from CSS (100%)
+  const cssH = parseInt(canvas.getAttribute("height"), 10);
+  const pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+  if (canvas.width !== pxW || canvas.height !== pxH) {
+    canvas.width = pxW;                           // actual pixel buffer size
+    canvas.height = pxH;
+    canvas.style.height = cssH + "px";
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);         // scale so 1 unit = 1 CSS px
+  ctx.clearRect(0, 0, cssW, cssH);
+  ctx.font = "12px Segoe UI, system-ui, sans-serif";
+  ctx.setLineDash([]);
+  return { ctx, W: cssW, H: cssH };
+}
+// Draw the hover tooltip box used by the line charts
+function drawTooltip(ctx, lines, colors, x, y, W) {
+  ctx.font = "12px Segoe UI, system-ui, sans-serif";
+  const boxW = Math.max(...lines.map(l => ctx.measureText(l).width)) + 16, boxH = 16 * lines.length + 10;
+  const bx = clamp(x + 12, 4, W - boxW - 4), by = y;
+  ctx.fillStyle = "#0f1420ee"; ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeStyle = "#2c3a57"; ctx.lineWidth = 1; ctx.strokeRect(bx, by, boxW, boxH);
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  lines.forEach((ln, i) => { ctx.fillStyle = colors[i] || "#e6ecf5"; ctx.fillText(ln, bx + 8, by + 6 + i * 16); });
+}
+/* ----- 6a. Price ladder chart -------------------------------------- */
+function drawLadderChart(results) {
+  const { ctx, W, H } = prepCanvas(document.getElementById("ladderChart"));
+  const pad = { l: 56, r: 16, t: 20, b: 44 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  // Shared vertical scale across all scenarios so they are comparable.
+  let minP = Infinity, maxP = -Infinity;
+  results.forEach(r => r.analysis.levels.forEach(l => {
+    minP = Math.min(minP, l.buy);
+    maxP = Math.max(maxP, l.sell);
+  }));
+  maxP = Math.max(maxP, 100) * 1.02;   // always show the 100 start line
+  minP = minP * 0.97;
+  const yOf = price => pad.t + (maxP - price) / (maxP - minP) * plotH;
+  // Background grid + price axis labels
+  ctx.strokeStyle = "#2c3a57"; ctx.fillStyle = "#8a97b1"; ctx.lineWidth = 1;
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  const ticks = 8;
+  for (let i = 0; i <= ticks; i++) {
+    const p = minP + (maxP - minP) * i / ticks;
+    const yy = yOf(p);
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillText(p.toFixed(1), pad.l - 8, yy);
+  }
+  // Starting price line at 100
+  ctx.strokeStyle = "#e6ecf5"; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(100)); ctx.lineTo(W - pad.r, yOf(100)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#e6ecf5"; ctx.textAlign = "left";
+  ctx.fillText("Start = 100", pad.l + 4, yOf(100) - 9);
+  // One column per scenario
+  const colW = plotW / results.length;
+  results.forEach((r, i) => {
+    const x0 = pad.l + colW * i + 12;
+    const x1 = pad.l + colW * (i + 1) - 12;
+    const tickW = (x1 - x0) * 0.38;          // width of each buy/sell tick
+    const lowest = r.analysis.levels[r.analysis.levels.length - 1].buy;
+    // Shaded drawdown coverage band (from 100 down to lowest buy)
+    ctx.fillStyle = r.scenario.color + "22";  // "22" = hex alpha ≈ 13% opacity
+    ctx.fillRect(x0, yOf(100), x1 - x0, yOf(lowest) - yOf(100));
+    // Buy ticks (red, left side) and sell ticks (green, right side)
+    r.analysis.levels.forEach(l => {
+      ctx.strokeStyle = "#ff6b6b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, yOf(l.buy)); ctx.lineTo(x0 + tickW, yOf(l.buy)); ctx.stroke();
+      ctx.strokeStyle = "#7bd88f";
+      ctx.beginPath(); ctx.moveTo(x1 - tickW, yOf(l.sell)); ctx.lineTo(x1, yOf(l.sell)); ctx.stroke();
+      // Thin connector showing each position's buy -> sell distance
+      ctx.strokeStyle = "#8a97b155"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0 + tickW, yOf(l.buy)); ctx.lineTo(x1 - tickW, yOf(l.sell)); ctx.stroke();
+    });
+    // Number the positions if there is room (at least ~9 px between levels)
+    const lv = r.analysis.levels;
+    const spacing = lv.length > 1 ? Math.abs(yOf(lv[1].buy) - yOf(lv[0].buy)) : Infinity;
+    if (lv.length <= 25 && spacing >= 9) {
+      ctx.fillStyle = "#ff6b6b"; ctx.textAlign = "right"; ctx.font = "10px system-ui";
+      lv.forEach(l => ctx.fillText(l.k, x0 - 3, yOf(l.buy)));
+      ctx.font = "12px Segoe UI, system-ui, sans-serif";
+    }
+    // Scenario label + drawdown figure under the column
+    ctx.fillStyle = r.scenario.color; ctx.textAlign = "center";
+    ctx.fillText(r.scenario.name, (x0 + x1) / 2, H - pad.b + 14);
+    ctx.fillStyle = "#8a97b1";
+    ctx.fillText("covers " + fmtPct(r.analysis.maxDrawdown, 1) + " drop", (x0 + x1) / 2, H - pad.b + 30);
+  });
+}
+/* ----- 6b. Compounding line chart ---------------------------------- */
+// We keep the last layout info in this object so the mouse-hover tooltip
+// can convert a pixel position back into a trade number.
+const compoundState = { results: null, pad: null, plotW: 1, W: 0, xMax: 1, normX: false };
+function drawCompoundChart(results, hoverX = null) {
+  const canvas = document.getElementById("compoundChart");
+  const { ctx, W, H } = prepCanvas(canvas);
+  const normX = view.normX, logY = view.logY;
+  // Axis ranges shared by all scenarios
+  let maxTrade = 1, maxVal = 0, minVal = Infinity;
+  results.forEach(r => {
+    const h = r.sim.history, cap = h.capital, bank = h.banked;
+    maxTrade = Math.max(maxTrade, h.n - 1);
+    // Capital + banked only ever grows, so its max is at the end; capital
+    // can shrink (fees) so scan it.
+    maxVal = Math.max(maxVal, cap[h.n - 1] + bank[h.n - 1], r.scenario.targetLiquidity);
+    for (let i = 0; i < h.n; i++) if (cap[i] < minVal) minVal = cap[i];
+    minVal = Math.min(minVal, r.scenario.targetLiquidity);
+  });
+  // Vertical axis: either linear from 0 with "nice" ticks, or logarithmic
+  // between 1-2-5 bounds so that equal distance = equal % growth.
+  let yTicks, yLo, yHi;
+  if (logY) {
+    yLo = snap125(Math.max(minVal, 1e-6) * 0.98, false);
+    yHi = snap125(maxVal * 1.02, true);
+    if (yHi <= yLo) yHi = yLo * 10;
+    yTicks = logTicks(yLo, yHi);
+  } else {
+    yTicks = niceTicks(maxVal * 1.05, 6);
+    yLo = 0; yHi = yTicks[yTicks.length - 1];
+  }
+  const yOf = logY
+    ? v => pad.t + (1 - (Math.log(Math.max(v, yLo)) - Math.log(yLo)) / (Math.log(yHi) - Math.log(yLo))) * plotH
+    : v => pad.t + (1 - v / yHi) * plotH;
+  // Horizontal axis: absolute trade count, or 0..100% of each scenario's own run
+  const xTicks = normX ? niceTicks(100, 5) : niceTicks(maxTrade, 8);
+  const xMax = xTicks[xTicks.length - 1];
+  // Left padding grows with the widest $ label so "$5,000,000" is never clipped
+  const labelW = Math.max(...yTicks.map(v => ctx.measureText(fmtMoneyShort(v)).width));
+  const pad = { l: Math.ceil(labelW) + 16, r: 28, t: 16, b: 36 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const xOfAbs = t => pad.l + t / xMax * plotW;
+  Object.assign(compoundState, { results, pad, plotW, W, xMax, normX });
+  // Grid + axis labels
+  ctx.strokeStyle = "#2c3a57"; ctx.fillStyle = "#8a97b1"; ctx.lineWidth = 1;
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  yTicks.forEach(v => {
+    const yy = yOf(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillText(fmtMoneyShort(v), pad.l - 8, yy);
+  });
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  xTicks.forEach(t => {
+    const xx = xOfAbs(t);
+    ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, H - pad.b); ctx.stroke();
+    ctx.fillText(normX ? t + "%" : t.toLocaleString(), xx, H - pad.b + 6);
+  });
+  ctx.fillText(normX ? "progress through each scenario's run (% of its trades)" : "trades executed (buys + sells)", W / 2, H - 14);
+  // One series per scenario
+  results.forEach(r => {
+    const col = r.scenario.color;
+    const hist = r.sim.history, n = hist.n;
+    const lastTrade = Math.max(1, n - 1);
+    const xOf = normX ? t => pad.l + t / lastTrade * plotW : xOfAbs;
+    // Target line (dashed) - each scenario may have its own target
+    ctx.strokeStyle = col + "99"; ctx.setLineDash([8, 6]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(r.scenario.targetLiquidity)); ctx.lineTo(W - pad.r, yOf(r.scenario.targetLiquidity)); ctx.stroke();
+    // A history can hold 20,000 points but the plot is only ~800 px wide,
+    // so we draw at most ~2 points per pixel. The curves are monotonic so
+    // a plain stride loses nothing visible and keeps dragging smooth.
+    const stride = Math.max(1, Math.floor(n / (plotW * 2)));
+    const drawSeries = (valueAt, dash, width) => {
+      ctx.setLineDash(dash); ctx.lineWidth = width; ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(valueAt(0)));
+      for (let i = stride; i < n; i += stride) ctx.lineTo(xOf(i), yOf(valueAt(i)));
+      ctx.lineTo(xOf(n - 1), yOf(valueAt(n - 1)));
+      ctx.stroke();
+    };
+    drawSeries(i => hist.capital[i] + hist.banked[i], [2, 4], 1.5);   // dotted: capital + banked
+    drawSeries(i => hist.capital[i], [], 2.5);                         // solid:  trading capital
+    ctx.setLineDash([]);
+  });
+  // ---- Hover tooltip ----
+  if (hoverX !== null && hoverX >= pad.l && hoverX <= W - pad.r) {
+    const frac = clamp((hoverX - pad.l) / plotW, 0, 1);
+    const tAbs = Math.round(frac * xMax);
+    const lineX = normX ? hoverX : xOfAbs(tAbs);
+    ctx.strokeStyle = "#e6ecf588"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lineX, pad.t); ctx.lineTo(lineX, H - pad.b); ctx.stroke();
+    // Gather one line of text per scenario
+    const lines = [normX ? Math.round(frac * 100) + "% of each run" : "Trade #" + tAbs.toLocaleString()];
+    const colors = ["#e6ecf5"];
+    results.forEach(r => {
+      const h = r.sim.history;
+      const last = h.n - 1;
+      const t = normX ? Math.round(frac * last) : tAbs;
+      // the history point at (or just before) this trade number
+      const i = Math.min(t, last);
+      const done = !normX && t > last ? " (finished)" : "";
+      lines.push(`${r.scenario.name}${normX ? " #" + t.toLocaleString() : ""}: ${fmtMoney(h.capital[i])} capital, ${fmtMoney(h.banked[i])} banked${done}`);
+      colors.push(r.scenario.color);
+    });
+    drawTooltip(ctx, lines, colors, lineX, pad.t + 6, W);
+  }
+}
+// Mouse handling for the tooltip: redraw with the hover position
+(function attachHover() {
+  const canvas = document.getElementById("compoundChart");
+  let lastKey = null;
+  canvas.addEventListener("pointermove", e => {
+    if (!compoundState.results) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const { pad, plotW, xMax, normX } = compoundState;
+    // Only redraw when the cursor moved to a different trade number / percent
+    const frac = (x - pad.l) / plotW;
+    const key = normX ? Math.round(frac * 400) : Math.round(frac * xMax);
+    if (key === lastKey) return;
+    lastKey = key;
+    drawCompoundChart(compoundState.results, x);
+  });
+  canvas.addEventListener("pointerleave", () => { lastKey = null; compoundState.results && drawCompoundChart(compoundState.results); });
+})();
+/* ----- 6c. Speed bar chart ----------------------------------------- */
+function drawSpeedChart(results) {
+  const { ctx, W, H } = prepCanvas(document.getElementById("speedChart"));
+  const pad = { l: 60, r: 16, t: 16, b: 40 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const ticks = niceTicks(Math.max(1, ...results.map(r => r.sim.trades)) * 1.15, 5);
+  const maxTrades = ticks[ticks.length - 1];
+  // Grid
+  ctx.strokeStyle = "#2c3a57"; ctx.fillStyle = "#8a97b1"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  ticks.forEach(v => {
+    const yy = pad.t + plotH - v / maxTrades * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillText(v.toLocaleString(), pad.l - 8, yy);
+  });
+  // Bars
+  const slot = plotW / results.length, barW = Math.min(90, slot * 0.55);
+  results.forEach((r, i) => {
+    const h = r.sim.trades / maxTrades * plotH;
+    const x = pad.l + slot * i + (slot - barW) / 2;
+    const y = pad.t + plotH - h;
+    ctx.fillStyle = r.sim.reached ? r.scenario.color : "#ff6b6b66";
+    ctx.fillRect(x, y, barW, h);
+    ctx.fillStyle = "#e6ecf5"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText(r.sim.trivial ? "target ≤ start" : r.sim.reached ? r.sim.trades.toLocaleString() + " trades" : "not reached", x + barW / 2, y - 4);
+    ctx.fillStyle = r.scenario.color; ctx.textBaseline = "top";
+    ctx.fillText(r.scenario.name, x + barW / 2, pad.t + plotH + 6);
+    ctx.fillStyle = "#8a97b1";
+    ctx.fillText(r.sim.cycles.toLocaleString() + " cycles", x + barW / 2, pad.t + plotH + 22);
+  });
+}
+/* ----- 6d. Sensitivity sweep --------------------------------------- */
+// Which outcome to plot against the swept parameter. `value` receives the
+// analysis and (if `needsSim`) the simulation; null = not reached.
+const SWEEP_METRICS = {
+  trades:   { label: "Trades to target",              needsSim: true,  fmt: v => v.toLocaleString() + " trades", axis: v => v.toLocaleString(),
+              value: (a, sim) => sim.reached && !sim.trivial ? sim.trades : null },
+  sells:    { label: "Round trips (sells) to target", needsSim: true,  fmt: v => v.toLocaleString() + " sells", axis: v => v.toLocaleString(),
+              value: (a, sim) => sim.reached && !sim.trivial ? sim.sells : null },
+  banked:   { label: "Total banked at target ($)",    needsSim: true,  fmt: fmtMoney, axis: fmtMoneyShort,
+              value: (a, sim) => sim.reached ? sim.finalBanked : null },
+  fees:     { label: "Total fees paid at target ($)", needsSim: true,  fmt: fmtMoney, axis: fmtMoneyShort,
+              value: (a, sim) => sim.reached ? sim.totalFees : null },
+  growth:   { label: "Capital growth per cycle (%)",  needsSim: false, fmt: v => fmtPct(v, 3), axis: v => fmtPct(v, 2),
+              value: a => a.growthPerCycle },
+  net:      { label: "Net profit per trade (%)",      needsSim: false, fmt: v => fmtPct(v, 2), axis: v => fmtPct(v, 2),
+              value: a => a.netPerTrade },
+  drawdown: { label: "Drawdown covered (%)",          needsSim: false, fmt: v => fmtPct(v, 1), axis: v => fmtPct(v, 0),
+              value: a => a.maxDrawdown },
+  bounce:   { label: "Bounce to clear all positions (%)", needsSim: false, fmt: v => fmtPct(v, 1), axis: v => fmtPct(v, 0),
+              value: a => Math.min(a.bounceClearAll, 10) },
+};
+// The values a parameter is sampled at: every integer for small integer
+// ranges, otherwise ~40 points spaced like the slider (log or linear).
+function sweepValues(c, s) {
+  const max = maxFor(c, s);
+  const vals = [];
+  if (c.step >= 1 && (max - c.min) / c.step <= 60) {
+    for (let v = c.min; v <= max; v += c.step) vals.push(v);
+  } else {
+    const n = 40;
+    for (let i = 0; i <= n; i++) {
+      const pos = c.scale === "log" ? i / n * SLIDER_STEPS : c.min + (max - c.min) * i / n;
+      vals.push(snap(c, sliderToValue(c, pos, max), max));
+    }
+  }
+  return [...new Set(vals)];
+}
+function computeSweep() {
+  const c = CONTROL_BY_KEY[view.sweepParam] || CONTROLS[0];
+  const metric = SWEEP_METRICS[view.sweepMetric] || SWEEP_METRICS.trades;
+  const base = view.sweepBase === "all" ? scenarios : scenarios.filter(s => String(s.id) === String(view.sweepBase));
+  const series = (base.length ? base : scenarios).map(s => {
+    const points = sweepValues(c, s).map(v => {
+      const s2 = Object.assign({}, s, { [c.key]: v });
+      if (c.key === "maxPositions") s2.cycleDepth = clamp(s2.cycleDepth, 1, v);
+      const a = analyse(s2);
+      const sim = metric.needsSim ? simulate(s2, false) : null;
+      return { x: v, y: metric.value(a, sim) };
+    });
+    // The exact outcome at the scenario's current setting (for the marker)
+    const cur = lastResults && lastResults.find(r => r.scenario === s);
+    const current = cur ? { x: s[c.key], y: metric.value(cur.analysis, cur.sim) } : null;
+    return { scenario: s, points, current };
+  });
+  return { control: c, metric, series };
+}
+const sweepState = { data: null, pad: null, W: 0, xOf: null, xs: [] };
+function drawSweepChart(data, hoverX = null) {
+  const canvas = document.getElementById("sweepChart");
+  const { ctx, W, H } = prepCanvas(canvas);
+  const { control: c, metric, series } = data;
+  // Axis ranges
+  let xLo = Infinity, xHi = -Infinity, yLo = Infinity, yHi = -Infinity;
+  series.forEach(sr => sr.points.forEach(p => {
+    xLo = Math.min(xLo, p.x); xHi = Math.max(xHi, p.x);
+    if (p.y !== null) { yLo = Math.min(yLo, p.y); yHi = Math.max(yHi, p.y); }
+  }));
+  if (!isFinite(yLo)) { yLo = 0; yHi = 1; }
+  const yr = niceRange(Math.min(0, yLo), Math.max(yHi, yLo + (yHi - yLo) * 0.05, 1e-9), 5);
+  const yTicks = yr.ticks;
+  const labelW = Math.max(...yTicks.map(v => ctx.measureText(metric.axis(v)).width));
+  const pad = { l: Math.ceil(labelW) + 16, r: 20, t: 20, b: 40 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const logX = c.scale === "log" && xLo > 0;
+  const xOf = logX
+    ? v => pad.l + Math.log(v / xLo) / Math.log(xHi / xLo) * plotW
+    : v => pad.l + (v - xLo) / ((xHi - xLo) || 1) * plotW;
+  const yOf = v => pad.t + (1 - (v - yr.lo) / ((yr.hi - yr.lo) || 1)) * plotH;
+  Object.assign(sweepState, { data, pad, W, xOf, plotW });
+  // Grid
+  ctx.strokeStyle = "#2c3a57"; ctx.fillStyle = "#8a97b1"; ctx.lineWidth = 1;
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  yTicks.forEach(v => {
+    const yy = yOf(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillText(metric.axis(v), pad.l - 8, yy);
+  });
+  const xTicks = logX ? logTicks(xLo, xHi) : niceRange(xLo, xHi, 8).ticks.filter(v => v >= xLo - 1e-9 && v <= xHi + 1e-9);
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  xTicks.forEach(v => {
+    const xx = xOf(v);
+    ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, H - pad.b); ctx.stroke();
+    ctx.fillText(c.fmt(v), xx, H - pad.b + 6);
+  });
+  ctx.fillText(c.label + (logX ? "  (log scale)" : ""), W / 2, H - 14);
+  // Zero line when the metric can be negative
+  if (yr.lo < 0) { ctx.strokeStyle = "#8a97b1"; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(W - pad.r, yOf(0)); ctx.stroke(); }
+  // One line per scenario; gaps where the target was not reached
+  series.forEach(sr => {
+    const col = sr.scenario.color;
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.beginPath();
+    let pen = false;
+    sr.points.forEach(p => {
+      if (p.y === null) { pen = false; return; }
+      if (pen) ctx.lineTo(xOf(p.x), yOf(p.y)); else ctx.moveTo(xOf(p.x), yOf(p.y));
+      pen = true;
+    });
+    ctx.stroke();
+    // markers: filled dot for reached, hollow red ring at the top for not reached
+    sr.points.forEach(p => {
+      ctx.beginPath();
+      if (p.y === null) { ctx.strokeStyle = "#ff6b6b"; ctx.lineWidth = 1.5; ctx.arc(xOf(p.x), pad.t + 5, 3, 0, Math.PI * 2); ctx.stroke(); }
+      else { ctx.fillStyle = col; ctx.arc(xOf(p.x), yOf(p.y), 2.5, 0, Math.PI * 2); ctx.fill(); }
+    });
+    // Current setting: dashed vertical line + bigger dot
+    if (sr.current && sr.current.x >= xLo && sr.current.x <= xHi) {
+      const cx = xOf(sr.current.x);
+      ctx.strokeStyle = col + "99"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, H - pad.b); ctx.stroke();
+      ctx.setLineDash([]);
+      if (sr.current.y !== null) {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, yOf(sr.current.y), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#0f1420"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+  });
+  // ---- Hover tooltip: nearest sampled x ----
+  if (hoverX !== null && hoverX >= pad.l && hoverX <= W - pad.r) {
+    const xs = [...new Set(series.flatMap(sr => sr.points.map(p => p.x)))].sort((a, b) => a - b);
+    let best = xs[0];
+    xs.forEach(x => { if (Math.abs(xOf(x) - hoverX) < Math.abs(xOf(best) - hoverX)) best = x; });
+    const lx = xOf(best);
+    ctx.strokeStyle = "#e6ecf588"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx, pad.t); ctx.lineTo(lx, H - pad.b); ctx.stroke();
+    const lines = [c.label.replace(/ \(.*\)$/, "") + " = " + c.fmt(best)], colors = ["#e6ecf5"];
+    series.forEach(sr => {
+      const p = sr.points.find(q => q.x === best);
+      lines.push(`${sr.scenario.name}: ${!p ? "n/a" : p.y === null ? "target not reached" : metric.fmt(p.y)}`);
+      colors.push(sr.scenario.color);
+    });
+    drawTooltip(ctx, lines, colors, lx, pad.t + 12, W);
+  }
+  document.getElementById("sweepLegend").innerHTML =
+    series.map(sr => `<span style="color:${sr.scenario.color}">${escapeHtml(sr.scenario.name)}</span>`).join("") +
+    `<span class="nobar" style="margin-left:auto">${escapeHtml(metric.label)}</span>`;
+}
+(function attachSweepHover() {
+  const canvas = document.getElementById("sweepChart");
+  let lastX = null;
+  canvas.addEventListener("pointermove", e => {
+    if (!sweepState.data) return;
+    const x = Math.round(e.clientX - canvas.getBoundingClientRect().left);
+    if (x === lastX) return;
+    lastX = x;
+    drawSweepChart(sweepState.data, x);
+  });
+  canvas.addEventListener("pointerleave", () => { lastX = null; sweepState.data && drawSweepChart(sweepState.data); });
+})();
+// Sweep controls (scenario / parameter / metric drop-downs)
+function fillSweepBaseSelect() {
+  const sel = document.getElementById("sweepBase");
+  sel.innerHTML = `<option value="all">All scenarios</option>` +
+    scenarios.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
+  if (![...sel.options].some(o => o.value === String(view.sweepBase))) view.sweepBase = "all";
+  sel.value = view.sweepBase;
+}
+(function initSweepControls() {
+  const param = document.getElementById("sweepParam");
+  param.innerHTML = CONTROLS.map(c => `<option value="${c.key}">${c.label}</option>`).join("");
+  const metric = document.getElementById("sweepMetric");
+  metric.innerHTML = Object.entries(SWEEP_METRICS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join("");
+  const apply = () => {
+    view.sweepBase = document.getElementById("sweepBase").value;
+    view.sweepParam = param.value;
+    view.sweepMetric = metric.value;
+    saveScenarios();
+    scheduleSweep(0);
+  };
+  ["sweepBase", "sweepParam", "sweepMetric"].forEach(id => document.getElementById(id).addEventListener("change", apply));
+})();
+function syncViewControls() {
+  document.getElementById("logY").checked = view.logY;
+  document.getElementById("normX").checked = view.normX;
+  document.getElementById("sweepParam").value = CONTROL_BY_KEY[view.sweepParam] ? view.sweepParam : "sellPct";
+  document.getElementById("sweepMetric").value = SWEEP_METRICS[view.sweepMetric] ? view.sweepMetric : "trades";
+  fillSweepBaseSelect();
+}
+document.getElementById("logY").addEventListener("change", e => { view.logY = e.target.checked; saveScenarios(); draw(); });
+document.getElementById("normX").addEventListener("change", e => { view.normX = e.target.checked; saveScenarios(); draw(); });
+/* ---------------------------------------------------------------------
+   7. KEY-FIGURE CARDS & EXPORTS
+   The rows are described once in STAT_ROWS and used both for the cards
+   on screen (with tooltips) and for the CSV export.
+   --------------------------------------------------------------------- */
+const STAT_ROWS = [
+  { label: "Initial position size",
+    help: "Starting liquidity ÷ max positions: the cash committed to the very first buy.",
+    text: (a, sim, s) => fmtMoney(s.startLiquidity / s.maxPositions), raw: (a, sim, s) => s.startLiquidity / s.maxPositions },
+  { label: (a, sim, s) => `Drawdown covered (${s.maxPositions} pos.)`, csv: "Drawdown covered",
+    help: "How far the price can fall from the grid start before every position is filled: 1 − (1 − x)^N. Beyond this the grid stops buying.",
+    text: a => fmtPct(a.maxDrawdown, 1), raw: a => a.maxDrawdown },
+  { label: "Bounce to sell lowest position",
+    help: "Rise needed from the lowest buy level to sell the last position bought - simply the sell trigger y.",
+    text: a => fmtPct(a.bounceOneCycle, 1), raw: a => a.bounceOneCycle },
+  { label: "Bounce to clear all positions",
+    help: "Rise from the lowest buy level needed to sell every open position, including the first one bought near the top: (1 + y) / (1 − x)^(N−1) − 1.",
+    text: a => a.bounceClearAll > 100 ? "> 10,000%" : fmtPct(a.bounceClearAll, 1), raw: a => a.bounceClearAll },
+  { label: "Net price move per cycle",
+    help: "Where the price ends after one drop of x% followed by a rise of y%, relative to where it started: (1 − x)(1 + y) − 1. Negative means each full cycle drifts lower.",
+    text: a => fmtPct(a.netMoveAfterCycle, 2), cls: a => a.netMoveAfterCycle >= 0 ? "good" : "warn", raw: a => a.netMoveAfterCycle },
+  { label: "Fees per round trip",
+    help: "Fee + slippage paid on the buy and on the sell, as a share of the position: f × (2 + y).",
+    text: a => fmtPct(a.feePerTrade, 2), raw: a => a.feePerTrade },
+  { label: "Gross profit lost to fees",
+    help: "Fees per round trip divided by the gross profit (the sell trigger y). Above 50% the strategy is mostly working for the exchange.",
+    text: (a, sim, s) => fmtPct(a.feePerTrade / (s.sellPct / 100), 0),
+    cls: (a, sim, s) => a.feePerTrade / (s.sellPct / 100) >= 0.5 ? "warn" : "", raw: (a, sim, s) => a.feePerTrade / (s.sellPct / 100) },
+  { label: "Net profit per trade",
+    help: "Gross profit (the sell trigger y) minus fees per round trip. Must be positive or the grid loses money on every trade.",
+    text: a => fmtPct(a.netPerTrade, 2) + (a.netPerTrade <= 0 ? " – fees exceed profit!" : ""), cls: a => a.netPerTrade <= 0 ? "warn" : "", raw: a => a.netPerTrade },
+  { label: "Profit kept per trade (of position)",
+    help: "Net profit left in trading capital after banking: net × (1 − bank%). This is what compounds.",
+    text: a => fmtPct(a.keptPerTrade, 2), raw: a => a.keptPerTrade },
+  { label: "Capital growth per cycle",
+    help: "Growth of the whole trading capital after one cycle of `depth` round trips: (depth ÷ N) × profit kept per trade.",
+    text: a => fmtPct(a.growthPerCycle, 3), raw: a => a.growthPerCycle },
+  { label: "Trades to target",
+    help: "Buys + sells executed in the simulation until the measured value (trading capital, optionally plus banked profit) reaches the target.",
+    text: (a, sim) => sim.trivial ? "target ≤ start" : sim.reached ? sim.trades + " (" + sim.sells + " sells)" : "not reached in " + MAX_TRADES.toLocaleString(),
+    cls: (a, sim) => sim.reached && !sim.trivial ? "good" : "warn", raw: (a, sim) => sim.reached && !sim.trivial ? sim.trades : "" },
+  { label: "Final trading capital",
+    help: "Free cash plus money in open positions when the simulation stopped.",
+    text: (a, sim) => fmtMoney(sim.finalCapital), raw: (a, sim) => sim.finalCapital },
+  { label: "Total banked",
+    help: "Profit taken out of the trading capital over the whole simulation.",
+    text: (a, sim) => fmtMoney(sim.finalBanked), raw: (a, sim) => sim.finalBanked },
+  { label: "Total fees paid",
+    help: "Sum of fee + slippage on every buy and sell in the simulation.",
+    text: (a, sim) => fmtMoney(sim.totalFees), raw: (a, sim) => sim.totalFees },
+];
+const rowLabel = (row, a, sim, s) => typeof row.label === "function" ? row.label(a, sim, s) : row.label;
+function renderStats(results) {
+  const wrap = document.getElementById("stats");
+  wrap.innerHTML = "";
+  results.forEach(r => {
+    const a = r.analysis, sim = r.sim, s = r.scenario;
+    const card = document.createElement("div");
+    card.className = "stat-card";
+    card.style.borderTopColor = s.color;
+    card.innerHTML = `<h3 style="color:${s.color}">${escapeHtml(s.name)}</h3>` +
+      STAT_ROWS.map(row => {
+        const cls = row.cls ? row.cls(a, sim, s) : "";
+        return `<div class="kv"><span title="${escapeHtml(row.help)}">${escapeHtml(rowLabel(row, a, sim, s))}</span><b class="${cls}">${row.text(a, sim, s)}</b></div>`;
+      }).join("");
+    wrap.appendChild(card);
+  });
+}
+// ---- Exports --------------------------------------------------------
+function exportStatsCSV() {
+  const header = ["Scenario", ...CONTROLS.map(c => c.label), "Count banked towards target", ...STAT_ROWS.map(r => r.csv || r.label)];
+  const rows = lastResults.map(r => [
+    r.scenario.name, ...CONTROLS.map(c => r.scenario[c.key]), r.scenario.includeBanked ? "yes" : "no",
+    ...STAT_ROWS.map(row => row.raw(r.analysis, r.sim, r.scenario)),
+  ]);
+  downloadBlob("grid-key-figures.csv", new Blob([toCSV([header, ...rows])], { type: "text/csv" }));
+  toast("Key figures exported");
+}
+function exportHistoryCSV() {
+  const rows = [["Scenario", "Trade", "Trading capital", "Banked", "Total"]];
+  lastResults.forEach(r => {
+    const h = r.sim.history;
+    for (let i = 0; i < h.n; i++) rows.push([r.scenario.name, i, h.capital[i].toFixed(2), h.banked[i].toFixed(2), (h.capital[i] + h.banked[i]).toFixed(2)]);
+  });
+  downloadBlob("grid-simulation.csv", new Blob([toCSV(rows)], { type: "text/csv" }));
+  toast("Simulation history exported");
+}
+function exportPNG(canvasId) {
+  const src = document.getElementById(canvasId);
+  // Paint onto an opaque copy so the PNG gets the dashboard's dark background
+  const out = document.createElement("canvas");
+  out.width = src.width; out.height = src.height;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#182033"; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, 0, 0);
+  out.toBlob(blob => { downloadBlob(canvasId.replace("Chart", "") + ".png", blob); toast("Chart exported"); }, "image/png");
+}
+document.getElementById("csvStats").addEventListener("click", exportStatsCSV);
+document.getElementById("csvHistory").addEventListener("click", exportHistoryCSV);
+document.querySelectorAll("[data-png]").forEach(btn => btn.addEventListener("click", () => exportPNG(btn.dataset.png)));
+/* ---------------------------------------------------------------------
+   8. MAIN RENDER LOOP
+   Called on every change. For every scenario we (a) run the formula
+   analysis, (b) run the simulation, then (c) draw all charts & stats.
+   --------------------------------------------------------------------- */
+// `lastResults` caches the most recent simulation so that a window resize
+// or a tooltip only has to redraw, not recompute.
+let lastResults = null;
+function render() {
+  lastResults = scenarios.map(s => ({
+    scenario: s,
+    analysis: analyse(s),
+    sim: simulate(s),
+  }));
+  draw();
+  // The sweep follows live when it is cheap, otherwise it catches up as
+  // soon as the user pauses (see scheduleSweep).
+  if (sweepCost < 6) runSweep(); else scheduleSweep();
+  saveScenarios();
+}
+// Canvases first (they read layout), DOM text last (it writes layout), so
+// the browser does not have to re-layout in the middle of a frame.
+function draw() {
+  if (!lastResults) return;
+  drawLadderChart(lastResults);
+  drawCompoundChart(lastResults);
+  drawSpeedChart(lastResults);
+  renderStats(lastResults);
+  // Legend for the compounding chart
+  document.getElementById("compoundLegend").innerHTML =
+    lastResults.map(r => `<span style="color:${r.scenario.color}">${escapeHtml(r.scenario.name)}</span>`).join("");
+}
+// Sliders fire dozens of input events per second. Instead of recomputing
+// on every one of them we mark the page dirty and do a single render on
+// the next animation frame, so dragging stays smooth even with 6 heavy
+// scenarios.
+let renderQueued = false;
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; render(); });
+}
+// The sweep runs up to 6 x 40 simulations, so it waits until the user
+// pauses for a moment instead of running on every frame of a drag.
+let sweepTimer = null, sweepCost = 0;
+function runSweep() {
+  clearTimeout(sweepTimer);
+  const t0 = performance.now();
+  drawSweepChart(computeSweep());
+  // Smoothed cost estimate decides whether the next render can afford a live sweep
+  sweepCost = 0.7 * sweepCost + 0.3 * (performance.now() - t0);
+}
+function scheduleSweep(delay = 150) {
+  clearTimeout(sweepTimer);
+  sweepTimer = setTimeout(runSweep, delay);
+}
+// ---- Wire up the "add scenario" and "reset" buttons ----
+document.getElementById("addScenario").addEventListener("click", () => {
+  scenarios.push(makeScenario());
+  buildScenarioCards();
+  scheduleRender();
+  commitHistory();
+});
+document.getElementById("resetScenarios").addEventListener("click", () => {
+  if (!confirm("Discard all scenarios and restore the defaults?")) return;
+  loadDefaults();
+  buildScenarioCards();
+  scheduleRender();
+  commitHistory();
+});
+// Redraw charts when the window is resized (canvas width depends on layout).
+// Only the drawing is repeated - the simulation results are reused.
+let resizeQueued = false;
+window.addEventListener("resize", () => {
+  if (resizeQueued) return;
+  resizeQueued = true;
+  requestAnimationFrame(() => { resizeQueued = false; draw(); if (sweepState.data) drawSweepChart(sweepState.data); });
+});
+// Someone pasted a new link into the address bar while the page was open
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#" + encodeScenarios()) return;   // our own update
+  if (decodeScenarios(location.hash)) { syncViewControls(); buildScenarioCards(); scheduleRender(); commitHistory(); }
+});
+// ---- Start: restore from the URL or the last session, else the defaults ----
+if (!loadScenarios()) loadDefaults();
+syncViewControls();
+buildScenarioCards();
+render();
+commitHistory();
+</script>
+</body>
+</html>
