@@ -253,6 +253,124 @@
     background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
     border-radius: 6px; padding: 4px 6px; font-size: 12px;
   }
+
+  /* ---------- Live simulator ---------- */
+  .sim-section { margin: 0 28px 28px 28px; }
+  .sim-section h3 { margin: 18px 0 8px 0; font-size: 14px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; }
+  .sim-section h3 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .sim-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .sim-toolbar .btn-primary { flex: 0 0 auto; padding: 8px 18px; min-width: 110px; }
+  .sim-toolbar .btn-primary.running { background: var(--ok); }
+  .sim-toolbar .btn-secondary { padding: 8px 12px; }
+  .sim-speed { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .sim-speed input[type="range"] { width: 150px; accent-color: var(--accent); margin: 0; }
+  .sim-speed b { color: var(--text); min-width: 110px; font-variant-numeric: tabular-nums; }
+  .sim-progress { flex: 1; min-width: 140px; height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+  .sim-progress .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+  .sim-clock { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sim-clock b { color: var(--text); }
+  .sim-notice { font-size: 12px; color: var(--danger); }
+  .sim-settings { margin: 0 0 10px 0; font-size: 12px; color: var(--muted); }
+  .sim-settings summary { cursor: pointer; user-select: none; }
+  .sim-settings .grid { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 0 4px 0; align-items: flex-end; }
+  .sim-settings label { display: flex; flex-direction: column; gap: 3px; }
+  .sim-settings label.inline { flex-direction: row; align-items: center; gap: 6px; }
+  .sim-settings input[type="number"], .sim-settings select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-size: 12px; width: 110px;
+  }
+  .sim-settings select { width: auto; }
+  .sim-settings .seedrow { display: flex; gap: 4px; }
+  .sim-chart-wrap { position: relative; }
+  #simPriceChart { cursor: crosshair; }
+  #simEquityChart { cursor: crosshair; }
+  .sim-legend { margin: 6px 0; align-items: center; }
+  .sim-legend .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; user-select: none;
+  }
+  .sim-legend .chip::before { display: none; }
+  .sim-legend .chip i { width: 10px; height: 10px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .sim-legend .chip.hidden { opacity: 0.35; }
+  .sim-legend .chip.focus { border-color: currentColor; box-shadow: 0 0 0 1px currentColor inset; }
+  .sim-legend .key { margin-left: auto; display: flex; gap: 12px; }
+  .sim-legend .key span::before { display: none; }
+  .side { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .3px; }
+  .side-buy  { background: #ff6b6b33; color: #ff8a8a; }
+  .side-sell { background: #7bd88f33; color: #8fe8a3; }
+  .race { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .race-card { background: var(--panel-2); border-top: 4px solid; border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+  .race-card .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .race-card .head b { font-size: 14px; }
+  .race-card .ret { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .race-card .ret small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .race-card .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin: 6px 0; }
+  .race-card .grid div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dashed var(--line); padding: 1px 0; white-space: nowrap; }
+  .race-card .grid span:first-child { color: var(--muted); }
+  .race-card .grid b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .race-card .slots { display: flex; gap: 2px; margin: 6px 0 4px 0; height: 10px; }
+  .race-card .slots i { flex: 1; background: var(--panel); border-radius: 2px; }
+  .race-card .slots i.on { background: currentColor; }
+  .race-card .target { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .race-card .target i { display: block; height: 100%; background: currentColor; width: 0; transition: width .15s linear; }
+  .race-card .badge { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+  .race-card .badge.hit { border-color: var(--ok); color: var(--ok); }
+  .race-card .badge.full { border-color: var(--danger); color: var(--danger); }
+  .tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); contain: content; }
+  .tx-scroll { max-height: 340px; height: 340px; }
+  .race { contain: content; }
+  .sim-table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sim-table th, .sim-table td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+  .sim-table th:first-child, .sim-table td:first-child, .sim-table th.l, .sim-table td.l { text-align: left; }
+  .sim-table th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 500; z-index: 1; }
+  .sim-table tbody tr { cursor: pointer; }
+  .sim-table tbody tr:hover { background: #ffffff0a; }
+  .sim-table tbody tr.selected { background: #4fc3f722; outline: 1px solid var(--accent); }
+  .sim-table tbody tr.flash { animation: rowflash .8s ease-out; }
+  @keyframes rowflash { from { background: #4fc3f755; } to { background: transparent; } }
+  .sim-table td.pos { color: var(--ok); } .sim-table td.neg { color: var(--danger); }
+  .sim-table tr.rank1 td:first-child { color: #ffd54f; font-weight: 600; }
+  .sim-tx { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .sim-tx { grid-template-columns: 1fr; } }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .tabs button { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12px; }
+  .tabs button.active { color: var(--text); border-color: currentColor; }
+  .sim-empty { color: var(--muted); font-size: 12px; padding: 10px; }
+  .sim-summary { background: linear-gradient(135deg, #1f2a42, #182033); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: 13px; display: none; }
+  .sim-summary.show { display: block; }
+  .sim-summary b.win { color: #ffd54f; }
+
+  .chart-tools { position: absolute; top: 10px; left: 36px; display: flex; gap: 4px; opacity: 0.75; }
+  .chart-tools:hover { opacity: 1; }
+  .chart-tools .mini { background: #0f1420cc; }
+  .sim-chart-wrap:focus { outline: none; }
+  .sim-chart-wrap:focus-visible canvas { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+  #simNav { height: 52px; margin-top: 4px; cursor: grab; border: 1px solid var(--line); border-radius: 6px; }
+  #simNav.dragging { cursor: grabbing; }
+  .sim-callout {
+    position: absolute; z-index: 5; width: 270px; background: #0f1420f2; border: 1px solid var(--line); border-left: 4px solid;
+    border-radius: 8px; padding: 8px 10px 8px 10px; font-size: 12px; box-shadow: 0 6px 24px #00000088; pointer-events: auto;
+  }
+  .sim-callout[hidden] { display: none; }
+  .sim-callout .title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .sim-callout .title .close { margin-left: auto; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 2px; }
+  .sim-callout .title .close:hover { color: var(--text); }
+  .sim-callout .kv { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; border-bottom: 1px dashed #2c3a5788; }
+  .sim-callout .kv:last-child { border-bottom: none; }
+  .sim-callout .kv span:first-child { color: var(--muted); }
+  .sim-callout .kv b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sim-callout::before { content: ""; position: absolute; top: var(--arrow, 14px); margin-top: -7px; width: 0; height: 0; border: 7px solid transparent; }
+  .sim-callout.left::before { right: -14px; border-left-color: var(--line); }
+  .sim-callout.right::before { left: -15px; border-right-color: var(--line); }
+  /* Hover help for controls with a data-help attribute */
+  .help-tip {
+    position: fixed; z-index: 50; max-width: 320px; background: #0f1420f8; border: 1px solid var(--accent); border-radius: 8px;
+    padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--text); box-shadow: 0 6px 24px #00000088; pointer-events: none;
+    opacity: 0; transition: opacity .12s;
+  }
+  .help-tip.show { opacity: 1; }
+  .help-tip b { color: var(--accent); }
+  [data-help] { cursor: help; }
+  button[data-help], input[data-help], .sim-speed[data-help] { cursor: pointer; }
+  #simNav[data-help] { cursor: grab; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: var(--panel-2); border: 1px solid var(--accent); color: var(--text);
@@ -267,6 +385,7 @@
   <h1>Grid Trading Strategy Dashboard</h1>
   <p>Buy when price falls <b>x%</b>, sell when it rises <b>y%</b>. Adjust parameters and watch the analysis update live.</p>
   <div class="tools">
+    <a class="mini" href="#simulator" id="goSim" style="text-decoration:none">▶ Live simulator</a>
     <button class="mini" id="copyLink" title="Copy a link that reproduces the current scenarios">🔗 Copy link</button>
   </div>
 </header>
@@ -390,6 +509,70 @@
     </div>
   </div>
 </div>
+<!-- ==================== LIVE SIMULATOR (full width) ==================== -->
+<section class="panel sim-section" id="simulator">
+  <h2>Live simulator
+    <small>watch every scenario trade the same randomised market, tick by tick</small>
+    <span class="tools">
+      <button class="mini" id="simCsv" title="Download every transaction of this run as CSV">⤓ Trades CSV</button>
+      <button class="mini" data-png="simPriceChart" title="Download the price chart as PNG">⤓ PNG</button>
+    </span></h2>
+  <div class="sim-toolbar">
+    <button class="btn-primary" id="simRun" data-help="Start, pause and resume the run. Shortcut: Space.">▶ Run</button>
+    <button class="btn-secondary" id="simStep" data-help="Advance the market by exactly one tick while paused, so you can watch a trade fill step by step. Shortcut: .">⏭ Step</button>
+    <button class="btn-secondary" id="simReset" data-help="Start over at tick 0 with the current scenarios, market settings and seed. The chart, tables and statistics are cleared.">↺ Reset</button>
+    <label class="sim-speed" data-help="How many market ticks are simulated per second. One tick is treated as one minute of market time, so 60 ticks/s is about 3,600× real time. Slow it down to follow individual fills, speed it up to see the long-run result.">Speed <input type="range" id="simSpeed" min="0" max="1000" step="1"> <b id="simSpeedVal"></b></label>
+    <div class="sim-progress" id="simProgress" data-help="Progress through the run. In unlimited mode it shows the average progress of all scenarios towards their target."><div class="bar" id="simBar"></div></div>
+    <span class="sim-clock" id="simClock"></span>
+    <span class="sim-notice" id="simNotice"></span>
+  </div>
+  <details class="sim-settings" open>
+    <summary>Market &amp; run settings <small style="color:var(--muted);font-weight:400">(hover any field for an explanation)</small></summary>
+    <div class="grid">
+      <label data-help="<b>Volatility per tick</b> – standard deviation of the price change from one tick to the next, in %.<br>0.5% with a 2% buy trigger produces a trade every few dozen ticks; 2% makes the market wild and fills the grid quickly; 0.1% is a calm drift where small triggers shine.">Volatility per tick (%) <input type="number" id="simVol" min="0.01" max="10" step="0.05" value="0.5"></label>
+      <label data-help="<b>Drift</b> – the average trend of the market, in % per 1,000 ticks.<br>0 = no trend, +20 = a bull market that rises ~20% every 1,000 ticks, −20 = a bear market. Grids love sideways markets; use this to see what a trend does to them.">Drift (% / 1,000 ticks) <input type="number" id="simDrift" min="-100" max="100" step="1" value="0"></label>
+      <label data-help="<b>Mean reversion</b> – how strongly the price is pulled back towards its starting level (100), as % of the log-distance removed per tick.<br>0 = pure random walk (the price can wander far away), 0.1 = gentle pull, 1+ = strongly range-bound market – the ideal grid environment.">Mean reversion (%/tick) <input type="number" id="simMeanRev" min="0" max="5" step="0.05" value="0.1"></label>
+      <label data-help="<b>Seed</b> – the random market is fully determined by this number.<br>Keep the seed and change your scenarios to compare them on exactly the same price path; press 🎲 for a fresh market. The seed is printed in the end-of-run summary so you can reproduce a run.">Seed <span class="seedrow"><input type="number" id="simSeed" min="1" max="999999999" step="1" value="12345"><button class="mini" id="simDice" data-help="Pick a new random seed and reset the simulator to it.">🎲</button></span></label>
+      <label data-help="<b>Run length</b> – how many ticks to simulate (1 tick ≈ 1 minute of market time, 1,440 ticks ≈ 1 day).<br><b>Unlimited</b> keeps going until every scenario has reached its target liquidity (or you pause / reset), which is the natural way to answer “how long does it take?”.">Run length (ticks) <select id="simMax"><option>1000</option><option>2000</option><option selected>5000</option><option>10000</option><option>20000</option><option>50000</option><option value="0">Unlimited – until all targets are met</option></select></label>
+      <label data-help="<b>When flat</b> – what a scenario does after it has sold its last position.<br><b>Buy again immediately</b>: the grid re-anchors at the current price, so it always holds at least one position and follows the market up (like a trailing grid bot).<br><b>Wait for a dip</b>: it only re-enters once the price has fallen x% below the last sell, so in a strong rally it can sit in cash for a long time.">When flat <select id="simReentry"><option value="now" selected>buy again immediately (grid follows the price)</option><option value="dip">wait for an x% dip below the last sell</option></select></label>
+      <label class="inline" data-help="End the run as soon as every scenario has reached its target liquidity, even if the run length has not been used up. Always on in unlimited mode."><input type="checkbox" id="simStopTargets"> stop when all targets are reached</label>
+    </div>
+  </details>
+  <div class="legend sim-legend" id="simLegend"></div>
+  <div class="sim-chart-wrap" id="simChartWrap" tabindex="0" aria-label="Price chart. Use + and − to zoom, arrow keys to pan, F to fit, L to follow live.">
+    <canvas id="simPriceChart" height="440"></canvas>
+    <div class="chart-tools">
+      <button class="mini" id="simZoomIn" data-help="Zoom in (also: mouse wheel, pinch, double-click, + key)">＋</button>
+      <button class="mini" id="simZoomOut" data-help="Zoom out (also: mouse wheel, pinch, − key)">－</button>
+      <button class="mini" id="simFit" data-help="Fit the whole run so far into the chart (F key)">⤢ Fit</button>
+      <button class="mini" id="simFollow" data-help="Follow the live edge: the chart slides along as new ticks arrive (L key)">⏩ Live</button>
+    </div>
+    <div class="sim-callout" id="simCallout" hidden></div>
+  </div>
+  <canvas id="simNav" height="52" data-help="Overview of the whole run. Drag the bright window to move around, drag its edges to resize it, click anywhere to jump there, wheel to zoom."></canvas>
+  <p class="hint"><kbd>Space</kbd> run / pause · <kbd>.</kbd> step · wheel or pinch = zoom · drag = pan (with a little inertia) · double-click = zoom in there · <kbd>←</kbd> <kbd>→</kbd> pan · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>F</kbd> fit · <kbd>L</kbd> live · <kbd>Esc</kbd> close the trade box · click a ▲/▼ marker for its details · click a legend chip to focus that scenario's buy / sell levels (double-click to show/hide its markers).</p>
+  <div class="sim-summary" id="simSummary"></div>
+  <h3>Equity curves <small>total value (cash + positions at market + banked) as % return · grey dotted = buy &amp; hold</small>
+    <span class="tools"><button class="mini" data-png="simEquityChart" title="Download as PNG">⤓ PNG</button></span></h3>
+  <canvas id="simEquityChart" height="240"></canvas>
+  <h3>Scenario status <small>live</small></h3>
+  <div class="race" id="simRace"></div>
+  <h3>Leaderboard <small>ranked by total return</small></h3>
+  <div class="tablewrap"><table class="sim-table" id="simLeaderboard"></table></div>
+  <div class="sim-tx">
+    <div>
+      <h3>All transactions <small id="simTxCount"></small></h3>
+      <div class="tablewrap tx-scroll"><table class="sim-table" id="simTxAll"></table></div>
+    </div>
+    <div>
+      <h3>Per scenario <small id="simTxOneCount"></small></h3>
+      <div class="tabs" id="simTxTabs"></div>
+      <div class="tablewrap tx-scroll"><table class="sim-table" id="simTxOne"></table></div>
+    </div>
+  </div>
+  <p class="hint">Fills use limit-order semantics: a buy fills exactly at its grid level, a sell exactly at buy × (1 + y). Fees are charged on both sides.
+    Equity is marked to market; the target check uses trading capital at cost (cash + money in positions), like the dashboard above.</p>
+</section>
 <div class="toast" id="toast"></div>
 <!-- =====================================================================
      JAVASCRIPT
@@ -1037,7 +1220,9 @@ window.addEventListener("pointerup", () => setInteractive(false));
 window.addEventListener("pointercancel", () => setInteractive(false));
 window.addEventListener("blur", () => setInteractive(false));
 function prepCanvas(canvas) {
-  const dpr = interactive ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  // Live-updating canvases (the simulator while it runs) also draw at 1x;
+  // they get a crisp full-resolution pass as soon as the run pauses.
+  const dpr = interactive || canvas.dataset.live === "1" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   const cssW = canvas.clientWidth;                // width from CSS (100%)
   const cssH = parseInt(canvas.getAttribute("height"), 10);
   const pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
@@ -1592,6 +1777,7 @@ function render() {
   // soon as the user pauses (see scheduleSweep).
   if (sweepCost < 6) runSweep(); else scheduleSweep();
   saveScenarios();
+  if (typeof simOnScenariosChanged === "function") simOnScenariosChanged();
 }
 // Canvases first (they read layout), DOM text last (it writes layout), so
 // the browser does not have to re-layout in the middle of a frame.
@@ -1656,12 +1842,1114 @@ window.addEventListener("hashchange", () => {
   if (location.hash === "#" + encodeScenarios()) return;   // our own update
   if (decodeScenarios(location.hash)) { syncViewControls(); buildScenarioCards(); scheduleRender(); commitHistory(); }
 });
+/* ---------------------------------------------------------------------
+   9. LIVE SIMULATOR
+   A randomised price path is generated tick by tick (seeded, so it can be
+   replayed) and every scenario trades it with the same grid rules as the
+   model above: buy at the start, then buy each time the price falls x%
+   below the lowest open buy, sell each position at its own buy x (1 + y).
+   Structure:
+     9a. random numbers & settings      9d. drawing (price + equity charts)
+     9b. traders (the grid logic)       9e. tables, cards, leaderboard, detail
+     9c. run loop                        9f. interaction & wiring
+   --------------------------------------------------------------------- */
+/* ----- 9a. Random numbers & settings ------------------------------- */
+// Small, fast seeded PRNG (mulberry32) so a run can be reproduced exactly.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// Standard normal via Box-Muller
+function gaussian(rand) {
+  let u = 0, v = 0;
+  while (u === 0) u = rand();
+  while (v === 0) v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+const SIM_SPEED_MIN = 5, SIM_SPEED_MAX = 3000;      // ticks per second
+const SIM_MAX_TICKS_PER_FRAME = 400;                 // keeps the page responsive at top speed
+const SIM_TABLE_ROWS = 300;                          // DOM rows kept per table
+const SIM = {
+  state: "idle",            // idle | running | paused | done
+  settings: null,           // snapshot of the market settings for this run
+  speed: 60,                // ticks per second
+  tick: 0, price: null,     // price[tick]
+  traders: [], trades: [],  // traders = one per scenario; trades = global feed
+  rand: null,
+  view: { follow: true, width: 600, start: 0, end: 0, tWidth: 600, tStart: 0, vel: 0, dragging: false },
+  hover: null, priceLayout: null, navLayout: null, selectedXY: null, animRaf: 0, animLast: 0,
+  focus: 0, hidden: new Set(),
+  selected: null,           // selected trade (for the detail panel / highlight)
+  scenarioSnapshot: "",     // detects "scenarios changed since the run started"
+  lastFrame: 0, acc: 0, raf: 0,
+  txTab: 0, pendingRows: [], markersHit: [], dirtyTables: false, lastDomUpdate: 0,
+};
+function readSimSettings() {
+  const num = (id, lo, hi, def) => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) ? clamp(v, lo, hi) : def; };
+  return {
+    vol: num("simVol", 0.01, 10, 0.5),
+    drift: num("simDrift", -100, 100, 0),
+    meanRev: num("simMeanRev", 0, 5, 0.1),
+    seed: Math.round(num("simSeed", 1, 999999999, 12345)),
+    maxTicks: parseInt(document.getElementById("simMax").value, 10) || Infinity,   // 0 = unlimited
+    reentry: document.getElementById("simReentry").value,
+    stopOnTargets: document.getElementById("simStopTargets").checked,
+  };
+}
+// Ticks are treated as minutes of market time for the clock display
+function simClock(tick) {
+  const d = Math.floor(tick / 1440), h = Math.floor(tick % 1440 / 60), m = tick % 60;
+  return `Day ${d} · ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+/* ----- 9b. Traders: one grid bot per scenario ---------------------- */
+function makeTrader(s, i, capacity) {
+  return {
+    i, s: Object.assign({}, s), name: s.name, color: s.color,
+    cash: s.startLiquidity, banked: 0, fees: 0, realized: 0,
+    positions: [],            // open positions, oldest first (last = lowest = next to sell)
+    nextBuy: null,            // price level of the next buy (null = buy immediately when flat)
+    lastSell: null, posSeq: 0,
+    trades: [],
+    equity: new Float64Array(capacity),
+    stats: { sells: 0, wins: 0, profitSum: 0, holdSum: 0, peak: s.startLiquidity, maxDD: 0, inMarket: 0, full: 0, targetTick: null, minEquity: s.startLiquidity },
+    mtm: s.startLiquidity, costInPositions: 0,
+  };
+}
+function traderBuy(t, tick, price, kind) {
+  const s = t.s, f = s.feePct / 100;
+  const slots = s.maxPositions - t.positions.length;
+  const size = t.cash / slots;
+  if (slots <= 0 || size < 0.01) return false;
+  const fee = size * f;
+  const qty = (size - fee) / price;
+  t.cash -= size; t.fees += fee;
+  const pos = { id: ++t.posSeq, tick, price, size, qty, sellLevel: price * (1 + s.sellPct / 100), closed: null };
+  t.positions.push(pos);
+  t.nextBuy = price * (1 - s.buyPct / 100);
+  simRecord(t, { side: "buy", kind, tick, price, qty, value: size, fee, profit: null, banked: 0, pos });
+  return true;
+}
+function traderSell(t, tick, pos, price) {
+  const s = t.s, f = s.feePct / 100, b = s.bankPct / 100;
+  const proceeds = pos.qty * price;
+  const fee = proceeds * f;
+  const net = proceeds - fee;
+  const profit = net - pos.size;
+  const bankedNow = Math.max(profit, 0) * b;
+  t.cash += net - bankedNow; t.banked += bankedNow; t.fees += fee; t.realized += profit;
+  t.stats.sells++; if (profit > 0) t.stats.wins++;
+  t.stats.profitSum += profit; t.stats.holdSum += tick - pos.tick;
+  t.positions.pop(); t.lastSell = price; pos.closed = tick;
+  const x = s.buyPct / 100;
+  if (t.positions.length) t.nextBuy = t.positions[t.positions.length - 1].price * (1 - x);
+  else t.nextBuy = SIM.settings.reentry === "dip" ? price * (1 - x) : null;
+  simRecord(t, { side: "sell", kind: "grid", tick, price, qty: pos.qty, value: proceeds, fee, profit, banked: bankedNow, pos, hold: tick - pos.tick });
+}
+function simRecord(t, tr) {
+  tr.id = SIM.trades.length + 1;
+  tr.trader = t;
+  tr.cashAfter = t.cash;
+  tr.openAfter = t.positions.length;
+  t.trades.push(tr);
+  SIM.trades.push(tr);
+  SIM.pendingRows.push(tr);
+}
+// Advance one trader to the price `p` at `tick`
+function traderStep(t, tick, p) {
+  const s = t.s;
+  // Sells: positions are stacked lowest-last, so the last one has the lowest sell level
+  while (t.positions.length && t.positions[t.positions.length - 1].sellLevel <= p)
+    traderSell(t, tick, t.positions[t.positions.length - 1], t.positions[t.positions.length - 1].sellLevel);
+  // Buys: initial buy at the start, grid buys at each level crossed, re-entry when flat
+  if (tick === 0 && !t.positions.length) traderBuy(t, tick, p, "initial");
+  else if (!t.positions.length && t.nextBuy === null) traderBuy(t, tick, p, "re-entry");
+  while (t.positions.length < s.maxPositions && t.nextBuy !== null && p <= t.nextBuy) {
+    if (!traderBuy(t, tick, t.nextBuy, t.positions.length ? "grid" : "re-entry")) break;
+  }
+  // Mark to market + statistics
+  let mtm = 0, cost = 0;
+  for (const pos of t.positions) { mtm += pos.qty * p; cost += pos.size; }
+  t.mtm = mtm; t.costInPositions = cost;
+  const eq = t.cash + mtm + t.banked;
+  t.equity[tick] = eq;
+  const st = t.stats;
+  if (eq > st.peak) st.peak = eq;
+  if (eq < st.minEquity) st.minEquity = eq;
+  const dd = 1 - eq / st.peak;
+  if (dd > st.maxDD) st.maxDD = dd;
+  if (t.positions.length) st.inMarket++;
+  if (t.positions.length >= s.maxPositions) st.full++;
+  if (st.targetTick === null) {
+    const measured = t.cash + cost + (s.includeBanked ? t.banked : 0);
+    if (measured >= s.targetLiquidity) { st.targetTick = tick; if (tick > 0) toast(`${t.name} reached its target at tick ${tick.toLocaleString()}`); }
+  }
+}
+/* ----- 9c. Run loop ------------------------------------------------ */
+function simReset() {
+  cancelAnimationFrame(SIM.raf);
+  simSetLive(false);
+  cancelAnimationFrame(SIM.animRaf); SIM.animRaf = 0;
+  SIM.settings = readSimSettings();
+  const M = SIM.settings.maxTicks;
+  // Unlimited runs start with room for 20,000 ticks and grow as needed
+  const capacity = isFinite(M) ? M + 1 : 20001;
+  SIM.state = "idle"; SIM.tick = 0; SIM.acc = 0;
+  SIM.price = new Float64Array(capacity); SIM.price[0] = 100;
+  SIM.rand = mulberry32(SIM.settings.seed);
+  SIM.trades = []; SIM.pendingRows = []; SIM.selected = null; SIM.selectedXY = null; SIM.tablesStale = false; SIM.hover = null;
+  SIM.traders = scenarios.map((s, i) => makeTrader(s, i, capacity));
+  SIM.scenarioSnapshot = snapshot();
+  if (SIM.focus >= SIM.traders.length) SIM.focus = 0;
+  if (SIM.txTab >= SIM.traders.length) SIM.txTab = 0;
+  Object.assign(SIM.view, { follow: true, width: 600, tWidth: 600, start: 0, tStart: 0, vel: 0, dragging: false });
+  SIM.traders.forEach(t => traderStep(t, 0, 100));      // initial buys
+  document.getElementById("simCallout").hidden = true;
+  document.getElementById("simSummary").classList.remove("show");
+  document.getElementById("simNotice").textContent = "";
+  buildSimLegend(); buildSimTabs(); buildRaceCards(); buildLeaderboard();
+  rebuildTxTables();
+  SIM.pendingRows = [];
+  simDraw(true);
+  updateSimButtons();
+}
+function simNextPrice() {
+  const st = SIM.settings;
+  const p = SIM.price[SIM.tick - 1];
+  const z = gaussian(SIM.rand);
+  const ret = st.drift / 100 / 1000 + (st.meanRev / 100) * Math.log(100 / p) + (st.vol / 100) * z;
+  return p * Math.exp(ret);
+}
+// Unlimited runs: double the history arrays when they fill up
+function simEnsureCapacity(n) {
+  if (n < SIM.price.length) return;
+  const grow = a => { const b = new Float64Array(Math.max(n + 1, a.length * 2)); b.set(a); return b; };
+  SIM.price = grow(SIM.price);
+  SIM.traders.forEach(t => t.equity = grow(t.equity));
+}
+function simTick() {
+  simEnsureCapacity(SIM.tick + 1);
+  SIM.tick++;
+  const p = SIM.price[SIM.tick] = simNextPrice();
+  for (const t of SIM.traders) traderStep(t, SIM.tick, p);
+}
+function simFinished() {
+  const st = SIM.settings;
+  if (SIM.tick >= st.maxTicks) return "Run complete: " + SIM.tick.toLocaleString() + " ticks.";
+  if ((st.stopOnTargets || !isFinite(st.maxTicks)) && SIM.traders.every(t => t.stats.targetTick !== null))
+    return "Every scenario reached its target after " + SIM.tick.toLocaleString() + " ticks (" + simClock(SIM.tick).replace(" · ", ", ") + ").";
+  return null;
+}
+function simFrame(now) {
+  if (SIM.state !== "running") return;
+  const dt = Math.min(0.1, (now - SIM.lastFrame) / 1000);
+  SIM.lastFrame = now;
+  SIM.acc += dt * SIM.speed;
+  let n = Math.min(Math.floor(SIM.acc), SIM_MAX_TICKS_PER_FRAME);
+  SIM.acc -= n;
+  let done = null;
+  while (n-- > 0 && !(done = simFinished())) simTick();
+  simViewAnimate(dt * 1000);
+  if (done) simEnd(done); else { simDraw(false); SIM.raf = requestAnimationFrame(simFrame); }
+}
+function simSetLive(on) { ["simPriceChart", "simEquityChart"].forEach(id => document.getElementById(id).dataset.live = on ? "1" : "0"); }
+function simStart() {
+  clearTimeout(simResetTimer);
+  if (SIM.state === "done") simReset();
+  if (SIM.state === "idle" && SIM.scenarioSnapshot !== snapshot()) simReset();   // pick up edited scenarios
+  cancelAnimationFrame(SIM.animRaf); SIM.animRaf = 0;
+  SIM.state = "running";
+  simSetLive(true);
+  SIM.lastFrame = performance.now(); SIM.acc = 0;
+  SIM.raf = requestAnimationFrame(simFrame);
+  updateSimButtons();
+}
+function simPause() {
+  if (SIM.state !== "running") return;
+  cancelAnimationFrame(SIM.raf);
+  SIM.state = "paused";
+  simSetLive(false);
+  simDraw(true);
+  updateSimButtons();
+}
+function simStepOnce() {
+  if (SIM.state === "running") simPause();
+  if (SIM.state === "done") return;
+  const done = simFinished();
+  if (done) { simEnd(done); return; }
+  simTick();
+  SIM.state = "paused";
+  simDraw(true);
+  updateSimButtons();
+}
+function simEnd(message) {
+  cancelAnimationFrame(SIM.raf);
+  SIM.state = "done";
+  simSetLive(false);
+  simDraw(true);
+  showSimSummary(message);
+  updateSimButtons();
+  toast(message);
+}
+function updateSimButtons() {
+  const run = document.getElementById("simRun");
+  run.textContent = SIM.state === "running" ? "❚❚ Pause" : SIM.state === "done" ? "↻ Run again" : SIM.state === "paused" ? "▶ Resume" : "▶ Run";
+  run.classList.toggle("running", SIM.state === "running");
+  document.getElementById("simStep").disabled = SIM.state === "done";
+  const fb = document.getElementById("simFollow");
+  fb.style.color = SIM.view.follow ? "var(--accent)" : ""; fb.style.borderColor = SIM.view.follow ? "var(--accent)" : "";
+}
+/* ----- 9d. Drawing -------------------------------------------------- */
+const SIM_PAD = { l: 30, r: 104, t: 14, b: 26 };
+// How far the data goes (the viewport can never be dragged beyond it)
+function simExtent() { return Math.max(SIM.tick, 1); }
+// The viewport is animated: `width/start` is what is drawn right now,
+// `tWidth/tStart` is where the user wants to be. simViewAnimate() moves
+// the first towards the second a bit every frame, which is what makes
+// zooming and panning feel smooth instead of jumpy. In follow mode the
+// window always ends at the newest tick.
+// `width`/`tWidth` are the *desired* window and are never clamped to the
+// data (otherwise a fresh run would shrink the window to 30 ticks and keep
+// it there). What is drawn is the effective window `ew` = the desired width
+// capped at the data extent, always lying inside [0, extent].
+function simViewport() {
+  const v = SIM.view, ext = simExtent();
+  v.tWidth = clamp(v.tWidth, 30, 1e7);
+  v.width = clamp(v.width, 30, 1e7);
+  const ew = Math.min(v.width, Math.max(ext, 30)), tew = Math.min(v.tWidth, Math.max(ext, 30));
+  if (v.follow) { v.start = Math.max(0, ext - ew); v.tStart = Math.max(0, ext - tew); }
+  else {
+    v.tStart = clamp(v.tStart, 0, Math.max(0, ext - tew));
+    v.start = clamp(v.start, 0, Math.max(0, ext - ew));
+  }
+  v.ew = ew;
+  v.end = v.start + ew;
+  return v;
+}
+// Returns true while the view is still moving (so the animation loop keeps going)
+function simViewAnimate(dt) {
+  const v = SIM.view;
+  if (!v.dragging && v.vel) {                       // inertia after a drag
+    v.tStart += v.vel * dt;
+    v.vel *= Math.exp(-dt / 220);
+    if (Math.abs(v.vel) < 0.003) v.vel = 0;
+  }
+  const k = 1 - Math.exp(-dt / 60);                  // ease-out, ~60 ms time constant (settles in ~300 ms)
+  const dw = v.tWidth - v.width, ds = v.tStart - v.start;
+  v.width += dw * k;
+  if (!v.follow) v.start += ds * k;
+  const moving = Math.abs(dw) > 0.25 || (!v.follow && Math.abs(ds) > 0.25) || !!v.vel;
+  if (!moving) { v.width = v.tWidth; if (!v.follow) v.start = v.tStart; }
+  return moving;
+}
+// Start a rendering loop for view animation while the simulation is not running
+function simKickAnim() {
+  if (SIM.state === "running" || SIM.animRaf) return;
+  SIM.animLast = performance.now();
+  SIM.animRaf = requestAnimationFrame(function frame(now) {
+    const dt = Math.min(50, now - SIM.animLast); SIM.animLast = now;
+    const moving = simViewAnimate(dt);
+    drawSimCharts();
+    SIM.animRaf = moving ? requestAnimationFrame(frame) : 0;
+  });
+}
+function simLayout(W, H) {
+  const v = simViewport();
+  const plotW = W - SIM_PAD.l - SIM_PAD.r, plotH = H - SIM_PAD.t - SIM_PAD.b;
+  return { v, plotW, plotH, xOf: t => SIM_PAD.l + (t - v.start) / v.ew * plotW, tickAt: x => v.start + (x - SIM_PAD.l) / plotW * v.ew };
+}
+// Small coloured tag on the right-hand axis
+function axisTag(ctx, W, y, col, text, dark = true) {
+  ctx.fillStyle = col; ctx.fillRect(W - SIM_PAD.r + 2, y - 6, SIM_PAD.r - 4, 12);
+  ctx.fillStyle = dark ? "#0f1420" : "#e6ecf5"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 10px system-ui";
+  ctx.fillText(text, W - SIM_PAD.r + 5, y);
+  ctx.font = "12px Segoe UI, system-ui, sans-serif";
+}
+function drawSimPrice() {
+  const canvas = document.getElementById("simPriceChart");
+  const { ctx, W, H } = prepCanvas(canvas);
+  const pad = SIM_PAD;
+  const { v, plotW, plotH, xOf, tickAt } = simLayout(W, H);
+  const s0 = Math.max(0, Math.floor(v.start)), s1 = Math.min(Math.ceil(v.end), SIM.tick);
+  const price = SIM.price;
+  const hover = SIM.hover;
+  // Vertical range: visible prices plus the focused scenario's nearby levels
+  let lo = Infinity, hi = -Infinity;
+  for (let i = s0; i <= s1; i++) { if (price[i] < lo) lo = price[i]; if (price[i] > hi) hi = price[i]; }
+  if (!isFinite(lo)) { lo = 90; hi = 110; }
+  if (hi - lo < hi * 0.06) { const mid = (hi + lo) / 2; lo = mid * 0.97; hi = mid * 1.03; }   // never a degenerate axis
+  const focusT = SIM.traders[SIM.focus];
+  if (focusT) {
+    const span = Math.max(hi - lo, hi * 0.02);
+    const consider = x => { if (x !== null && x > lo - span * 0.6 && x < hi + span * 0.6) { lo = Math.min(lo, x); hi = Math.max(hi, x); } };
+    consider(focusT.nextBuy);
+    focusT.positions.forEach(p => consider(p.sellLevel));
+  }
+  const yr = niceRange(lo - (hi - lo) * 0.06, hi + (hi - lo) * 0.06, 6);
+  const yOf = p => pad.t + (1 - (p - yr.lo) / (yr.hi - yr.lo)) * plotH;
+  const priceAt = y => yr.lo + (1 - (y - pad.t) / plotH) * (yr.hi - yr.lo);
+  SIM.priceLayout = { xOf, yOf, tickAt, priceAt, W, H, yr };
+  // Grid
+  ctx.strokeStyle = "#2c3a57"; ctx.fillStyle = "#8a97b1"; ctx.lineWidth = 1;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  yr.ticks.forEach(p => { const y = yOf(p); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); ctx.fillText(p.toFixed(yr.step < 1 ? 2 : 1), W - pad.r + 6, y); });
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  niceRange(v.start, v.end, 8).ticks.forEach(t => { if (t < v.start || t > v.end) return; const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke(); ctx.fillText(t.toLocaleString(), x, H - pad.b + 6); });
+  // Price line with a soft fill underneath
+  if (s1 > s0) {
+    const stride = Math.max(1, Math.floor((s1 - s0) / (plotW * 2)));
+    ctx.beginPath();
+    ctx.moveTo(xOf(s0), yOf(price[s0]));
+    for (let i = s0 + stride; i < s1; i += stride) ctx.lineTo(xOf(i), yOf(price[i]));
+    ctx.lineTo(xOf(s1), yOf(price[s1]));
+    ctx.strokeStyle = "#e6ecf5"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.lineTo(xOf(s1), H - pad.b); ctx.lineTo(xOf(s0), H - pad.b); ctx.closePath();
+    const g = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+    g.addColorStop(0, "#e6ecf518"); g.addColorStop(1, "#e6ecf500");
+    ctx.fillStyle = g; ctx.fill();
+  }
+  // Focused scenario: pending buy level (red) and sell levels (green). Levels
+  // outside the visible price range are summarised by a tag at the edge.
+  if (focusT) {
+    let lastTagY = -Infinity, above = 0, below = 0;
+    const level = (p, col, label) => {
+      if (p === null) return;
+      if (p > yr.hi) { above++; return; }
+      if (p < yr.lo) { below++; return; }
+      const y = yOf(p);
+      ctx.strokeStyle = col; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); ctx.setLineDash([]);
+      const ty = Math.max(y, lastTagY + 13); lastTagY = ty;
+      axisTag(ctx, W, ty, col, label);
+    };
+    focusT.positions.slice().sort((a, b) => b.sellLevel - a.sellLevel).forEach(p => level(p.sellLevel, "#7bd88f", `sell #${p.id} ${p.sellLevel.toFixed(2)}`));
+    if (focusT.positions.length < focusT.s.maxPositions) level(focusT.nextBuy, "#ff6b6b", `buy #${focusT.positions.length + 1} ${focusT.nextBuy === null ? "now" : focusT.nextBuy.toFixed(2)}`);
+    if (above) axisTag(ctx, W, pad.t + 2, "#7bd88f", `▲ ${above} sell level${above > 1 ? "s" : ""} above`);
+    if (below) axisTag(ctx, W, H - pad.b - 2, "#ff6b6b", `▼ buy level below`);
+  }
+  // Trade markers
+  SIM.markersHit = [];
+  const visible = SIM.traders.filter(t => !SIM.hidden.has(t.i));
+  let count = 0;
+  visible.forEach(t => { for (const tr of t.trades) if (tr.tick >= v.start && tr.tick <= v.end) count++; });
+  const small = count > 1500;
+  const tri = (x, y, up, col, size) => {
+    ctx.beginPath();
+    if (up) { ctx.moveTo(x, y - size); ctx.lineTo(x + size, y + size); ctx.lineTo(x - size, y + size); }
+    else    { ctx.moveTo(x, y + size); ctx.lineTo(x + size, y - size); ctx.lineTo(x - size, y - size); }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    if (!small) { ctx.strokeStyle = "#0f1420"; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+  const markerY = tr => yOf(tr.price) + (tr.side === "buy" ? 1 : -1) * (small ? 4 : 9);
+  visible.forEach(t => {
+    for (const tr of t.trades) {
+      if (tr.tick < v.start || tr.tick > v.end) continue;
+      const x = xOf(tr.tick), y = markerY(tr);
+      tri(x, y, tr.side === "buy", t.color, small ? 2.5 : 5);
+      SIM.markersHit.push({ x, y, tr });
+      const age = SIM.tick - tr.tick;        // fresh trades get a fading pulse ring
+      if (age < 40 && !small) {
+        ctx.strokeStyle = t.color + Math.round(255 * (1 - age / 40)).toString(16).padStart(2, "0");
+        ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6 + age * 0.45, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    if (t.stats.targetTick !== null && t.stats.targetTick >= v.start && t.stats.targetTick <= v.end) {
+      const x = xOf(t.stats.targetTick), y = yOf(price[t.stats.targetTick]) - 22;
+      ctx.fillStyle = t.color; ctx.font = "16px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("★", x, y); ctx.font = "12px Segoe UI, system-ui, sans-serif";
+    }
+  });
+  // Selected trade: round-trip connector + highlight ring; the callout box is HTML (positionCallout)
+  const sel = SIM.selected;
+  SIM.selectedXY = null;
+  if (sel) {
+    const pos = sel.pos, t = sel.trader;
+    if (pos.closed !== null) {
+      ctx.strokeStyle = t.color; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xOf(pos.tick), yOf(pos.price)); ctx.lineTo(xOf(pos.closed), yOf(pos.sellLevel)); ctx.stroke(); ctx.setLineDash([]);
+      [[pos.tick, pos.price], [pos.closed, pos.sellLevel]].forEach(([tk, pr]) => { ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(xOf(tk), yOf(pr), 3, 0, Math.PI * 2); ctx.fill(); });
+    }
+    const x = xOf(sel.tick), y = markerY(sel);
+    if (sel.tick >= v.start && sel.tick <= v.end) {
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
+      SIM.selectedXY = { x, y };
+    }
+  }
+  // Current price tag
+  const cur = price[SIM.tick], cy = clamp(yOf(cur), pad.t, H - pad.b);
+  ctx.fillStyle = "#4fc3f7"; ctx.fillRect(W - pad.r + 2, cy - 9, 58, 18);
+  ctx.fillStyle = "#08131d"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 11px system-ui";
+  ctx.fillText(cur.toFixed(2), W - pad.r + 31, cy);
+  ctx.font = "12px Segoe UI, system-ui, sans-serif";
+  // Hover: crosshair on both axes, tick & price tags, tooltip
+  if (hover && hover.x >= pad.l && hover.x <= W - pad.r) {
+    let near = null, best = 12;
+    if (hover.chart === "price") for (const m of SIM.markersHit) { const d = Math.hypot(m.x - hover.x, m.y - hover.y); if (d < best) { best = d; near = m; } }
+    const t = clamp(Math.round(tickAt(hover.x)), 0, SIM.tick);
+    const x = near ? near.x : xOf(t);
+    ctx.strokeStyle = "#e6ecf566"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    if (hover.chart === "price" && hover.y >= pad.t && hover.y <= H - pad.b && !near) {
+      ctx.beginPath(); ctx.moveTo(pad.l, hover.y); ctx.lineTo(W - pad.r, hover.y); ctx.stroke();
+      axisTag(ctx, W, hover.y, "#2c3a57", priceAt(hover.y).toFixed(2), false);
+    }
+    ctx.setLineDash([]);
+    // tick tag on the time axis
+    const label = `${t.toLocaleString()} · ${simClock(t)}`;
+    ctx.font = "bold 10px system-ui"; const tw = ctx.measureText(label).width + 10;
+    ctx.fillStyle = "#2c3a57"; ctx.fillRect(clamp(x - tw / 2, pad.l, W - pad.r - tw), H - pad.b + 2, tw, 14);
+    ctx.fillStyle = "#e6ecf5"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, clamp(x, pad.l + tw / 2, W - pad.r - tw / 2), H - pad.b + 9);
+    ctx.font = "12px Segoe UI, system-ui, sans-serif";
+    if (hover.chart === "price") {
+      let lines, colors;
+      if (near) {
+        const tr = near.tr;
+        lines = [`${tr.trader.name} · ${tr.side.toUpperCase()} #${tr.id} · tick ${tr.tick.toLocaleString()}`,
+                 `${tr.qty.toFixed(4)} @ ${tr.price.toFixed(2)} = ${fmtMoney(tr.value)}`,
+                 tr.side === "sell" ? `P&L ${fmtMoney(tr.profit)} (${fmtPct(tr.profit / tr.pos.size, 2)}) after ${tr.hold.toLocaleString()} ticks` : `target sell @ ${tr.pos.sellLevel.toFixed(2)}${tr.pos.closed !== null ? " (closed)" : " (open)"}`,
+                 "click for details"];
+        colors = [tr.trader.color, "#e6ecf5", tr.side === "sell" ? (tr.profit >= 0 ? "#7bd88f" : "#ff6b6b") : "#e6ecf5", "#8a97b1"];
+      } else {
+        lines = [`price ${price[t].toFixed(2)} (${fmtPct(price[t] / 100 - 1, 2)} from start)`];
+        colors = ["#e6ecf5"];
+        SIM.traders.forEach(tr => { if (!SIM.hidden.has(tr.i)) { lines.push(`${tr.name}: equity ${fmtMoney(tr.equity[t])}`); colors.push(tr.color); } });
+      }
+      drawTooltip(ctx, lines, colors, x, pad.t + 6, W - pad.r);
+    }
+    canvas.style.cursor = near ? "pointer" : SIM.view.dragging ? "grabbing" : "crosshair";
+  }
+}
+function drawSimEquity() {
+  const canvas = document.getElementById("simEquityChart");
+  const { ctx, W, H } = prepCanvas(canvas);
+  const pad = { l: SIM_PAD.l, r: SIM_PAD.r, t: 10, b: 22 };
+  const { v, plotW, xOf, tickAt } = simLayout(W, H);
+  const plotH = H - pad.t - pad.b;
+  const s0 = Math.max(0, Math.floor(v.start)), s1 = Math.min(Math.ceil(v.end), SIM.tick);
+  const ret = (t, i) => (t.equity[i] / t.s.startLiquidity - 1) * 100;
+  const bh = i => (SIM.price[i] / 100 - 1) * 100;
+  const showBH = !SIM.hidden.has(-1);
+  let lo = 0, hi = 0;
+  if (showBH) for (let i = s0; i <= s1; i++) { const b = bh(i); if (b < lo) lo = b; if (b > hi) hi = b; }
+  SIM.traders.forEach(t => { if (SIM.hidden.has(t.i)) return; for (let i = s0; i <= s1; i++) { const r = ret(t, i); if (r < lo) lo = r; if (r > hi) hi = r; } });
+  const yr = niceRange(lo - (hi - lo) * 0.05 - 0.01, hi + (hi - lo) * 0.05 + 0.01, 5);
+  const yOf = r => pad.t + (1 - (r - yr.lo) / (yr.hi - yr.lo)) * plotH;
+  ctx.strokeStyle = "#2c3a57"; ctx.fillStyle = "#8a97b1"; ctx.lineWidth = 1; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  yr.ticks.forEach(r => { const y = yOf(r); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); ctx.fillText((r > 0 ? "+" : "") + r.toFixed(yr.step < 1 ? 1 : 0) + "%", W - pad.r + 8, y); });
+  ctx.strokeStyle = "#8a97b1"; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(W - pad.r, yOf(0)); ctx.stroke();
+  if (s1 <= s0) return;
+  const stride = Math.max(1, Math.floor((s1 - s0) / (plotW * 2)));
+  const line = (f, col, dash, width) => {
+    ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(xOf(s0), yOf(f(s0)));
+    for (let i = s0 + stride; i < s1; i += stride) ctx.lineTo(xOf(i), yOf(f(i)));
+    ctx.lineTo(xOf(s1), yOf(f(s1))); ctx.stroke(); ctx.setLineDash([]);
+  };
+  if (showBH) line(bh, "#8a97b1", [2, 4], 1.2);
+  SIM.traders.forEach(t => { if (!SIM.hidden.has(t.i)) line(i => ret(t, i), t.color, [], 2); });
+  const tags = [];
+  if (showBH) tags.push({ val: bh(s1), col: "#8a97b1", text: `B&H ${bh(s1) >= 0 ? "+" : ""}${bh(s1).toFixed(1)}%` });
+  SIM.traders.forEach(t => { if (SIM.hidden.has(t.i)) return; const r = ret(t, s1); tags.push({ val: r, col: t.color, text: `${r >= 0 ? "+" : ""}${r.toFixed(2)}%` }); });
+  tags.sort((a, b) => b.val - a.val);
+  let lastY = -Infinity;
+  tags.forEach(g => { const y = Math.max(clamp(yOf(g.val), pad.t, H - pad.b), lastY + 13); lastY = y; axisTag(ctx, W, y, g.col, g.text); });
+  SIM.traders.forEach(t => {
+    const tt = t.stats.targetTick;
+    if (tt !== null && tt >= s0 && tt <= s1 && !SIM.hidden.has(t.i)) { ctx.fillStyle = t.color; ctx.font = "14px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("★", xOf(tt), yOf(ret(t, tt)) - 10); ctx.font = "12px Segoe UI, system-ui, sans-serif"; }
+  });
+  // Hover (synchronised with the price chart)
+  const hover = SIM.hover;
+  if (hover && hover.x >= pad.l && hover.x <= W - pad.r) {
+    const t = clamp(Math.round(tickAt(hover.x)), 0, SIM.tick);
+    ctx.strokeStyle = "#e6ecf566"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xOf(t), pad.t); ctx.lineTo(xOf(t), H - pad.b); ctx.stroke(); ctx.setLineDash([]);
+    if (hover.chart === "equity") {
+      const lines = [`tick ${t.toLocaleString()} · ${simClock(t)} · buy & hold ${bh(t) >= 0 ? "+" : ""}${bh(t).toFixed(2)}%`], colors = ["#e6ecf5"];
+      SIM.traders.forEach(tr => { if (SIM.hidden.has(tr.i)) return; const r = ret(tr, t); lines.push(`${tr.name}: ${r >= 0 ? "+" : ""}${r.toFixed(2)}% (${fmtMoney(tr.equity[t])})`); colors.push(tr.color); });
+      drawTooltip(ctx, lines, colors, xOf(t), pad.t + 4, W - pad.r);
+    }
+  }
+}
+// Minimap / range navigator under the price chart
+function drawSimNav() {
+  const canvas = document.getElementById("simNav");
+  const { ctx, W, H } = prepCanvas(canvas);
+  const v = simViewport(), ext = simExtent();
+  const xOf = t => t / ext * W;
+  const n = SIM.tick;
+  let lo = Infinity, hi = -Infinity;
+  const stride = Math.max(1, Math.floor(n / (W * 2)));
+  for (let i = 0; i <= n; i += stride) { const p = SIM.price[i]; if (p < lo) lo = p; if (p > hi) hi = p; }
+  if (!isFinite(lo) || hi === lo) { lo = 90; hi = 110; }
+  const yOf = p => 4 + (1 - (p - lo) / (hi - lo)) * (H - 8);
+  ctx.fillStyle = "#141b2c"; ctx.fillRect(0, 0, W, H);
+  if (n > 0) {
+    ctx.beginPath(); ctx.moveTo(xOf(0), yOf(SIM.price[0]));
+    for (let i = stride; i <= n; i += stride) ctx.lineTo(xOf(i), yOf(SIM.price[i]));
+    ctx.strokeStyle = "#8a97b1"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // markers as tiny ticks on the bottom edge
+  SIM.traders.forEach(t => { if (SIM.hidden.has(t.i)) return; ctx.fillStyle = t.color + "99"; for (const tr of t.trades) ctx.fillRect(xOf(tr.tick), H - 3, 1, 3); });
+  // visible window
+  const x0 = xOf(v.start), x1 = xOf(Math.min(v.end, ext));
+  ctx.fillStyle = "#4fc3f722"; ctx.fillRect(x0, 0, Math.max(2, x1 - x0), H);
+  ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, 0.5, Math.max(2, x1 - x0) - 1, H - 1);
+  ctx.fillStyle = "#4fc3f7"; ctx.fillRect(x0 - 2, H / 2 - 8, 4, 16); ctx.fillRect(x1 - 2, H / 2 - 8, 4, 16);
+  SIM.navLayout = { xOf, x0, x1, W, ext };
+}
+// Anchored HTML box with the selected trade's details, kept next to its marker
+function positionCallout() {
+  const el = document.getElementById("simCallout");
+  const xy = SIM.selectedXY;
+  if (!SIM.selected || !xy) { el.hidden = true; return; }
+  const wrap = document.getElementById("simChartWrap");
+  const W = wrap.clientWidth, H = wrap.clientHeight, bw = el.offsetWidth || 270, bh = el.offsetHeight || 200;
+  let left = xy.x + 16, cls = "right";
+  if (left + bw > W - SIM_PAD.r + 60) { left = xy.x - 16 - bw; cls = "left"; }
+  let top = clamp(xy.y - 22, 4, Math.max(4, H - bh - 4));
+  el.className = "sim-callout " + cls;
+  el.style.left = left + "px"; el.style.top = top + "px";
+  el.style.setProperty("--arrow", (xy.y - top) + "px");
+  el.hidden = false;
+}
+function drawSimCharts() {
+  drawSimPrice();
+  drawSimEquity();
+  drawSimNav();
+  positionCallout();
+}
+// Everything that changes while the run is going. `full` forces the slower
+// DOM parts (tables, cards, leaderboard) to update even between their throttle.
+function simDraw(full) {
+  const t0 = performance.now();
+  drawSimCharts();
+  // DOM updates (tables, cards, leaderboard, status) cost layout + paint,
+  // so while running they happen a few times a second, not on every frame.
+  // The cadence adapts to the machine: if frames are slow, the DOM is
+  // refreshed less often so the charts keep moving smoothly.
+  const interval = SIM.frameCost > 30 ? 400 : SIM.frameCost > 16 ? 220 : 120;
+  const now = performance.now();
+  SIM.framesSinceDom = (SIM.framesSinceDom || 0) + 1;
+  if (full || (now - SIM.lastDomUpdate > interval && SIM.framesSinceDom >= 4)) {
+    SIM.lastDomUpdate = now; SIM.framesSinceDom = 0;
+    if (full && SIM.tablesStale) { SIM.tablesStale = false; SIM.pendingRows = []; rebuildTxTables(); }
+    else flushTxRows();
+    updateRaceCards();
+    updateLeaderboard();
+    updateSimStatus();
+  }
+  SIM.frameCost = 0.8 * (SIM.frameCost || 0) + 0.2 * (performance.now() - t0);
+}
+const simClockEl = (() => {
+  const el = document.getElementById("simClock");
+  el.innerHTML = `tick <b></b> / <span></span> · <span></span> · price <b></b> · trades <b></b>`;
+  const [tick, max, clock, price, trades] = el.querySelectorAll("b, span");
+  return { tick, max, clock, price, trades };
+})();
+function updateSimStatus() {
+  const M = SIM.settings.maxTicks;
+  let progress;
+  if (isFinite(M)) progress = SIM.tick / M;
+  else {   // unlimited: average progress of all scenarios towards their target
+    progress = SIM.traders.reduce((a, t) => a + clamp((t.cash + t.costInPositions + (t.s.includeBanked ? t.banked : 0) - t.s.startLiquidity) / Math.max(1, t.s.targetLiquidity - t.s.startLiquidity), 0, 1), 0) / Math.max(1, SIM.traders.length);
+  }
+  document.getElementById("simBar").style.width = (progress * 100).toFixed(1) + "%";
+  simClockEl.tick.textContent = SIM.tick.toLocaleString();
+  simClockEl.max.textContent = isFinite(M) ? M.toLocaleString() : "∞";
+  simClockEl.clock.textContent = simClock(SIM.tick);
+  simClockEl.price.textContent = SIM.price[SIM.tick].toFixed(2);
+  simClockEl.trades.textContent = SIM.trades.length.toLocaleString();
+  const notice = SIM.state !== "idle" && SIM.scenarioSnapshot !== snapshot() ? "Scenarios changed since this run started – press Reset to apply." : "";
+  const nEl = document.getElementById("simNotice");
+  if (nEl.textContent !== notice) nEl.textContent = notice;
+}
+/* ----- 9e. Tables, cards, leaderboard, detail panel ---------------- */
+const TX_COLS = ["#", "Tick", "Scenario", "Side", "Price", "Qty", "Value", "Fee", "P&L", "Banked", "Cash after", "Open"];
+function txRow(tr) {
+  const row = document.createElement("tr");
+  row.dataset.id = tr.id;
+  const pl = tr.profit === null ? "" : fmtMoney(tr.profit);
+  row.innerHTML =
+    `<td>${tr.id}</td><td>${tr.tick.toLocaleString()}</td><td class="l" style="color:${tr.trader.color}">${escapeHtml(tr.trader.name)}</td>` +
+    `<td class="l"><span class="side side-${tr.side}">${tr.side.toUpperCase()}</span>${tr.kind !== "grid" ? ` <small style="color:var(--muted)">${tr.kind}</small>` : ""}</td>` +
+    `<td>${tr.price.toFixed(2)}</td><td>${tr.qty.toFixed(4)}</td><td>${fmtMoney(tr.value)}</td><td>${tr.fee.toFixed(2)}</td>` +
+    `<td class="${tr.profit === null ? "" : tr.profit >= 0 ? "pos" : "neg"}">${pl}</td><td>${tr.banked ? fmtMoney(tr.banked) : ""}</td>` +
+    `<td>${fmtMoney(tr.cashAfter)}</td><td>${tr.openAfter}/${tr.trader.s.maxPositions}</td>`;
+  if (SIM.selected === tr) row.classList.add("selected");
+  return row;
+}
+function tableHead(table) {
+  table.innerHTML = `<thead><tr>${TX_COLS.map((c, i) => `<th class="${i === 2 || i === 3 ? "l" : ""}">${c}</th>`).join("")}</tr></thead><tbody></tbody>`;
+  return table.querySelector("tbody");
+}
+function rebuildTxTables() {
+  const all = tableHead(document.getElementById("simTxAll"));
+  SIM.trades.slice(-SIM_TABLE_ROWS).reverse().forEach(tr => all.appendChild(txRow(tr)));
+  const one = tableHead(document.getElementById("simTxOne"));
+  const t = SIM.traders[SIM.txTab];
+  if (t) t.trades.slice(-SIM_TABLE_ROWS).reverse().forEach(tr => one.appendChild(txRow(tr)));
+  updateTxCounts();
+}
+// New trades are appended once per frame (newest on top), old rows trimmed.
+// At high speed hundreds of trades can arrive per frame - far more than
+// anyone can read - so the live feed only materialises the newest
+// SIM_FLUSH_MAX rows per frame and the tables are rebuilt exactly the
+// moment the run pauses, steps or ends (see simDraw(true)).
+const SIM_FLUSH_MAX = 40;
+function flushTxRows() {
+  if (!SIM.pendingRows.length) return;
+  const all = document.getElementById("simTxAll").querySelector("tbody");
+  const one = document.getElementById("simTxOne").querySelector("tbody");
+  if (SIM.pendingRows.length > SIM_FLUSH_MAX) { SIM.pendingRows = SIM.pendingRows.slice(-SIM_FLUSH_MAX); SIM.tablesStale = true; }
+  const flash = SIM.pendingRows.length <= 6;
+  const fa = document.createDocumentFragment(), fo = document.createDocumentFragment();
+  // newest first: iterate backwards so the fragment ends up in reverse order
+  for (let i = SIM.pendingRows.length - 1; i >= 0; i--) {
+    const tr = SIM.pendingRows[i];
+    const r = txRow(tr); if (flash) r.classList.add("flash"); fa.appendChild(r);
+    if (tr.trader.i === SIM.txTab) { const r2 = txRow(tr); if (flash) r2.classList.add("flash"); fo.appendChild(r2); }
+  }
+  SIM.pendingRows = [];
+  all.insertBefore(fa, all.firstChild);
+  if (fo.childNodes.length) one.insertBefore(fo, one.firstChild);
+  while (all.children.length > SIM_TABLE_ROWS) all.removeChild(all.lastChild);
+  while (one.children.length > SIM_TABLE_ROWS) one.removeChild(one.lastChild);
+  updateTxCounts();
+}
+function updateTxCounts() {
+  const n = SIM.trades.length;
+  document.getElementById("simTxCount").textContent = n ? (n > SIM_TABLE_ROWS ? `newest ${SIM_TABLE_ROWS} of ${n.toLocaleString()}` : `${n} so far`) : "no trades yet";
+  const t = SIM.traders[SIM.txTab];
+  const m = t ? t.trades.length : 0;
+  document.getElementById("simTxOneCount").textContent = t ? (m > SIM_TABLE_ROWS ? `newest ${SIM_TABLE_ROWS} of ${m.toLocaleString()}` : `${m} trades`) : "";
+}
+function buildSimTabs() {
+  const tabs = document.getElementById("simTxTabs");
+  tabs.innerHTML = SIM.traders.map(t => `<button class="${t.i === SIM.txTab ? "active" : ""}" style="color:${t.i === SIM.txTab ? t.color : ""}" data-i="${t.i}">${escapeHtml(t.name)}</button>`).join("");
+  tabs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { SIM.txTab = +b.dataset.i; buildSimTabs(); rebuildTxTables(); }));
+}
+function buildSimLegend() {
+  const el = document.getElementById("simLegend");
+  el.innerHTML = SIM.traders.map(t =>
+    `<span class="chip ${SIM.hidden.has(t.i) ? "hidden" : ""} ${SIM.focus === t.i ? "focus" : ""}" style="color:${t.color}" data-i="${t.i}" title="Click: focus (show its buy/sell levels). Double-click: show/hide its markers"><i></i>${escapeHtml(t.name)}</span>`).join("") +
+    `<span class="chip ${SIM.hidden.has(-1) ? "hidden" : ""}" style="color:#8a97b1" data-i="-1" title="Click to show/hide the buy & hold benchmark on the equity chart"><i></i>buy &amp; hold</span>` +
+    `<span class="key"><span>▲ buy</span><span>▼ sell</span><span>★ target reached</span><span style="color:#ff6b6b">- - next buy level</span><span style="color:#7bd88f">- - sell levels</span></span>`;
+  el.querySelectorAll(".chip").forEach(c => {
+    const i = +c.dataset.i;
+    const toggle = () => { if (SIM.hidden.has(i)) SIM.hidden.delete(i); else SIM.hidden.add(i); buildSimLegend(); simDraw(true); };
+    if (i < 0) { c.addEventListener("click", toggle); return; }
+    c.addEventListener("click", () => { SIM.focus = i; buildSimLegend(); drawSimCharts(); });
+    c.addEventListener("dblclick", toggle);
+  });
+}
+function buildRaceCards() {
+  const wrap = document.getElementById("simRace");
+  wrap.innerHTML = "";
+  SIM.traders.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "race-card"; card.style.borderTopColor = t.color; card.style.color = t.color;
+    card.innerHTML = `
+      <div class="head"><b style="color:${t.color}">${escapeHtml(t.name)}</b><span class="badge" data-k="badge">idle</span></div>
+      <div class="ret" style="color:var(--text)"><span data-k="ret">+0.00%</span><small data-k="vsbh"></small></div>
+      <div class="slots" data-k="slots"></div>
+      <div class="grid" style="color:var(--text)">
+        <div><span>Equity</span><b data-k="equity"></b></div><div><span>Cash</span><b data-k="cash"></b></div>
+        <div><span>Positions</span><b data-k="mtm"></b></div><div><span>Unrealised</span><b data-k="unreal"></b></div>
+        <div><span>Realised</span><b data-k="real"></b></div><div><span>Banked</span><b data-k="banked"></b></div>
+        <div><span>Fees</span><b data-k="fees"></b></div><div><span>Trades</span><b data-k="trades"></b></div>
+        <div><span>Next buy</span><b data-k="nextbuy"></b></div><div><span>Next sell</span><b data-k="nextsell"></b></div>
+        <div><span>Max DD</span><b data-k="dd"></b></div><div><span>Win rate</span><b data-k="win"></b></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>target ${fmtMoneyShort(t.s.targetLiquidity)}</span><span data-k="tpct"></span></div>
+      <div class="target"><i data-k="tbar"></i></div>`;
+    t.card = {}; card.querySelectorAll("[data-k]").forEach(el => t.card[el.dataset.k] = el);
+    const slots = t.card.slots; for (let i = 0; i < t.s.maxPositions; i++) slots.appendChild(document.createElement("i"));
+    wrap.appendChild(card);
+  });
+}
+function updateRaceCards() {
+  const p = SIM.price[SIM.tick];
+  SIM.traders.forEach(t => {
+    const c = t.card; if (!c) return;
+    const eq = t.cash + t.mtm + t.banked, ret = eq / t.s.startLiquidity - 1, bh = p / 100 - 1;
+    c.ret.textContent = (ret >= 0 ? "+" : "") + fmtPct(ret, 2); c.ret.style.color = ret >= 0 ? "#7bd88f" : "#ff6b6b";
+    const vs = ret - bh; c.vsbh.textContent = `${vs >= 0 ? "+" : ""}${(vs * 100).toFixed(2)} pts vs B&H`;
+    c.equity.textContent = fmtMoney(eq); c.cash.textContent = fmtMoney(t.cash); c.mtm.textContent = fmtMoney(t.mtm);
+    const unreal = t.mtm - t.costInPositions;
+    c.unreal.textContent = fmtMoney(unreal); c.unreal.style.color = unreal >= 0 ? "#7bd88f" : "#ff6b6b";
+    c.real.textContent = fmtMoney(t.realized); c.real.style.color = t.realized >= 0 ? "#7bd88f" : "#ff6b6b";
+    c.banked.textContent = fmtMoney(t.banked); c.fees.textContent = fmtMoney(t.fees);
+    c.trades.textContent = `${t.trades.length} (${t.stats.sells} sells)`;
+    const nb = t.nextBuy;
+    c.nextbuy.textContent = t.positions.length >= t.s.maxPositions ? "grid full" : nb === null ? "now" : `${nb.toFixed(2)} (${fmtPct(nb / p - 1, 1)})`;
+    const ns = t.positions.length ? t.positions[t.positions.length - 1].sellLevel : null;
+    c.nextsell.textContent = ns === null ? "–" : `${ns.toFixed(2)} (+${fmtPct(ns / p - 1, 1)})`;
+    c.dd.textContent = fmtPct(t.stats.maxDD, 2);
+    c.win.textContent = t.stats.sells ? fmtPct(t.stats.wins / t.stats.sells, 0) : "–";
+    const kids = c.slots.children; for (let i = 0; i < kids.length; i++) kids[i].classList.toggle("on", i < t.positions.length);
+    const measured = t.cash + t.costInPositions + (t.s.includeBanked ? t.banked : 0);
+    const prog = clamp((measured - t.s.startLiquidity) / Math.max(1, t.s.targetLiquidity - t.s.startLiquidity), 0, 1);
+    c.tbar.style.width = (prog * 100).toFixed(1) + "%"; c.tpct.textContent = fmtPct(prog, 0) + " of the way";
+    const full = t.positions.length >= t.s.maxPositions;
+    c.badge.textContent = t.stats.targetTick !== null ? `★ target @ ${t.stats.targetTick.toLocaleString()}` : full ? "grid full" : t.positions.length ? `${t.positions.length} open` : "flat";
+    c.badge.className = "badge " + (t.stats.targetTick !== null ? "hit" : full ? "full" : "");
+  });
+}
+function leaderboardRows() {
+  const p = SIM.price[SIM.tick], bh = p / 100 - 1;
+  return SIM.traders.map(t => {
+    const eq = t.cash + t.mtm + t.banked, ret = eq / t.s.startLiquidity - 1;
+    return { t, eq, ret, vs: ret - bh, unreal: t.mtm - t.costInPositions,
+      avg: t.stats.sells ? t.stats.profitSum / t.stats.sells : null, hold: t.stats.sells ? t.stats.holdSum / t.stats.sells : null,
+      win: t.stats.sells ? t.stats.wins / t.stats.sells : null,
+      inMarket: SIM.tick ? t.stats.inMarket / (SIM.tick + 1) : 0, full: SIM.tick ? t.stats.full / (SIM.tick + 1) : 0 };
+  }).sort((a, b) => b.ret - a.ret);
+}
+const LB_COLS = ["#", "Scenario", "Return", "vs B&H", "Equity", "Realised", "Unrealised", "Banked", "Fees", "Trades", "Win rate", "Avg P&L / sell", "Avg hold", "Max DD", "In market", "Grid full", "Target"];
+// Built once per reset; afterwards only the cell texts change and rows are
+// re-ordered, which is far cheaper than rebuilding the table's HTML.
+function buildLeaderboard() {
+  const table = document.getElementById("simLeaderboard");
+  table.innerHTML = `<thead><tr>${LB_COLS.map((c, i) => `<th class="${i === 1 ? "l" : ""}">${c}</th>`).join("")}</tr></thead><tbody></tbody>`;
+  const tbody = table.querySelector("tbody");
+  SIM.traders.forEach(t => {
+    const row = document.createElement("tr");
+    row.dataset.i = t.i;
+    row.innerHTML = `<td></td><td class="l" style="color:${t.color}">${escapeHtml(t.name)}</td>` + "<td></td>".repeat(LB_COLS.length - 2);
+    row.addEventListener("click", () => { SIM.focus = t.i; SIM.txTab = t.i; buildSimLegend(); buildSimTabs(); rebuildTxTables(); simDraw(true); });
+    t.lbRow = row; t.lbCells = row.children;
+    tbody.appendChild(row);
+  });
+}
+function updateLeaderboard() {
+  const rows = leaderboardRows();
+  const tbody = document.getElementById("simLeaderboard").querySelector("tbody");
+  if (!tbody || !SIM.traders.every(t => t.lbRow)) return;
+  const sgn = v => (v >= 0 ? "+" : "") + fmtPct(v, 2);
+  const cls = v => v >= 0 ? "pos" : "neg";
+  const set = (cell, text, className) => { if (cell.textContent !== text) cell.textContent = text; if (className !== undefined && cell.className !== className) cell.className = className; };
+  rows.forEach((r, i) => {
+    const c = r.t.lbCells, st = r.t.stats;
+    set(c[0], String(i + 1));
+    set(c[2], sgn(r.ret), cls(r.ret));
+    set(c[3], (r.vs >= 0 ? "+" : "") + (r.vs * 100).toFixed(2) + " pts", cls(r.vs));
+    set(c[4], fmtMoney(r.eq));
+    set(c[5], fmtMoney(r.t.realized), cls(r.t.realized));
+    set(c[6], fmtMoney(r.unreal), cls(r.unreal));
+    set(c[7], fmtMoney(r.t.banked));
+    set(c[8], fmtMoney(r.t.fees));
+    set(c[9], String(r.t.trades.length));
+    set(c[10], r.win === null ? "–" : fmtPct(r.win, 0));
+    set(c[11], r.avg === null ? "–" : fmtMoney(r.avg), r.avg === null ? "" : cls(r.avg));
+    set(c[12], r.hold === null ? "–" : Math.round(r.hold).toLocaleString() + " ticks");
+    set(c[13], fmtPct(st.maxDD, 1));
+    set(c[14], fmtPct(r.inMarket, 0));
+    set(c[15], fmtPct(r.full, 0));
+    set(c[16], st.targetTick !== null ? "tick " + st.targetTick.toLocaleString() : "–", st.targetTick !== null ? "pos" : "");
+    r.t.lbRow.className = "rank" + (i + 1);
+    // keep DOM order = ranking (appendChild moves an existing row)
+    if (tbody.children[i] !== r.t.lbRow) tbody.insertBefore(r.t.lbRow, tbody.children[i] || null);
+  });
+}
+function showSimSummary(message) {
+  const rows = leaderboardRows();
+  const best = rows[0], p = SIM.price[SIM.tick];
+  const el = document.getElementById("simSummary");
+  const beatBH = rows.filter(r => r.vs > 0).length;
+  el.innerHTML = `<b>${escapeHtml(message)}</b> The market finished at <b>${p.toFixed(2)}</b> (${(p / 100 - 1 >= 0 ? "+" : "") + fmtPct(p / 100 - 1, 2)} buy &amp; hold). ` +
+    `Winner: <b class="win">${escapeHtml(best.t.name)}</b> with <b>${(best.ret >= 0 ? "+" : "") + fmtPct(best.ret, 2)}</b> (${best.t.trades.length} trades, max drawdown ${fmtPct(best.t.stats.maxDD, 1)}). ` +
+    `${beatBH} of ${rows.length} scenarios beat buy &amp; hold; ${rows.filter(r => r.t.stats.targetTick !== null).length} reached their target. ` +
+    `Seed <b>${SIM.settings.seed}</b> – press <b>🎲</b> for a new market or change the scenarios and run again on the same one.`;
+  el.classList.add("show");
+}
+function selectTrade(tr, scrollChart) {
+  SIM.selected = tr;
+  document.querySelectorAll(".sim-table tr.selected").forEach(r => r.classList.remove("selected"));
+  if (tr) {
+    // highlight the rows and reveal them inside their own scroll boxes -
+    // never scroll the page itself, the user is looking at the chart
+    document.querySelectorAll(`.sim-table tr[data-id="${tr.id}"]`).forEach(r => {
+      r.classList.add("selected");
+      const box = r.closest(".tablewrap");
+      if (box) { const y = r.offsetTop - box.clientHeight / 2 + r.offsetHeight / 2; if (Math.abs(box.scrollTop - y) > box.clientHeight / 2) box.scrollTop = y; }
+    });
+    buildCallout(tr);
+    const v = SIM.view;
+    if (scrollChart && (tr.tick < v.start || tr.tick > v.end)) {
+      v.follow = false; v.tStart = Math.max(0, tr.tick - v.tWidth / 2); updateSimButtons(); simKickAnim();
+    }
+  }
+  drawSimCharts();
+}
+// Content of the callout box (one at a time, anchored to the marker)
+function buildCallout(tr) {
+  const el = document.getElementById("simCallout");
+  const t = tr.trader, pos = tr.pos, p = SIM.price[SIM.tick];
+  const kv = (k, v, cls = "") => `<div class="kv"><span>${k}</span><b class="${cls}">${v}</b></div>`;
+  let rows = kv("Tick", `${tr.tick.toLocaleString()} · ${simClock(tr.tick)}`) + kv("Price", tr.price.toFixed(2)) + kv("Quantity", tr.qty.toFixed(4)) +
+    kv("Value", fmtMoney(tr.value)) + kv("Fee", fmtMoney(tr.fee));
+  if (tr.side === "buy") {
+    rows += kv("Position", "#" + pos.id + (tr.kind !== "grid" ? ` (${tr.kind})` : "")) + kv("Sell target", `${pos.sellLevel.toFixed(2)} (+${t.s.sellPct}%)`) +
+      kv("Next grid buy", `${(tr.price * (1 - t.s.buyPct / 100)).toFixed(2)} (−${t.s.buyPct}%)`);
+    if (pos.closed !== null) {
+      const sell = t.trades.find(x => x.side === "sell" && x.pos === pos);
+      rows += kv("Closed", `tick ${pos.closed.toLocaleString()} (held ${(pos.closed - pos.tick).toLocaleString()})`, "good") +
+        (sell ? kv("Realised P&L", `${fmtMoney(sell.profit)} (${fmtPct(sell.profit / pos.size, 2)})`, sell.profit >= 0 ? "good" : "warn") : "");
+    } else {
+      const unreal = pos.qty * p - pos.size;
+      rows += kv("Status", `open for ${(SIM.tick - pos.tick).toLocaleString()} ticks`) +
+        kv("Unrealised P&L", `${fmtMoney(unreal)} (${fmtPct(unreal / pos.size, 2)})`, unreal >= 0 ? "good" : "warn") +
+        kv("Distance to sell", fmtPct(pos.sellLevel / p - 1, 2));
+    }
+  } else {
+    rows += kv("Position", `#${pos.id} bought @ ${pos.price.toFixed(2)}`) + kv("Bought", `tick ${pos.tick.toLocaleString()} · held ${tr.hold.toLocaleString()}`) +
+      kv("Gross profit", fmtMoney(tr.value - pos.size)) + kv("Fees (both sides)", fmtMoney(tr.fee + pos.size * t.s.feePct / 100)) +
+      kv("Net profit", `${fmtMoney(tr.profit)} (${fmtPct(tr.profit / pos.size, 2)})`, tr.profit >= 0 ? "good" : "warn") +
+      kv("Banked / reinvested", `${fmtMoney(tr.banked)} / ${fmtMoney(tr.profit - tr.banked)}`);
+  }
+  rows += kv("Cash after", fmtMoney(tr.cashAfter)) + kv("Open after", `${tr.openAfter} / ${t.s.maxPositions}`);
+  el.style.borderLeftColor = t.color;
+  el.innerHTML = `<div class="title"><span style="color:${t.color}">${escapeHtml(t.name)}</span><span class="side side-${tr.side}">${tr.side.toUpperCase()}</span><span style="color:var(--muted);font-weight:400">#${tr.id}</span><button class="close" title="Close (Esc)">✕</button></div>` + rows;
+  el.querySelector(".close").addEventListener("click", e => { e.stopPropagation(); selectTrade(null); });
+}
+function exportSimCSV() {
+  const rows = [["#", "Tick", "Clock", "Scenario", "Side", "Kind", "Price", "Qty", "Value", "Fee", "Profit", "Banked", "Cash after", "Open after", "Position", "Bought at", "Held ticks"]];
+  SIM.trades.forEach(tr => rows.push([tr.id, tr.tick, simClock(tr.tick), tr.trader.name, tr.side, tr.kind, tr.price.toFixed(4), tr.qty.toFixed(6), tr.value.toFixed(2), tr.fee.toFixed(4),
+    tr.profit === null ? "" : tr.profit.toFixed(2), tr.banked.toFixed(2), tr.cashAfter.toFixed(2), tr.openAfter, tr.pos.id, tr.side === "sell" ? tr.pos.price.toFixed(4) : "", tr.side === "sell" ? tr.hold : ""]));
+  downloadBlob(`grid-simulation-seed${SIM.settings.seed}.csv`, new Blob([toCSV(rows)], { type: "text/csv" }));
+  toast("Transactions exported");
+}
+/* ----- 9f. Interaction & wiring ------------------------------------ */
+(function wireSimulator() {
+  const $ = id => document.getElementById(id);
+  const v = SIM.view;
+  $("simRun").addEventListener("click", () => SIM.state === "running" ? simPause() : simStart());
+  $("simStep").addEventListener("click", simStepOnce);
+  $("simReset").addEventListener("click", () => { simReset(); toast("Simulator reset"); });
+  $("simCsv").addEventListener("click", exportSimCSV);
+  $("simDice").addEventListener("click", () => { $("simSeed").value = Math.floor(Math.random() * 999999999) + 1; simReset(); });
+  // Settings changes take effect on the next reset; when idle, apply at once
+  ["simVol", "simDrift", "simMeanRev", "simSeed", "simMax", "simReentry", "simStopTargets"].forEach(id =>
+    $(id).addEventListener("change", () => { if (SIM.state === "idle") simReset(); else updateSimStatus(); }));
+  // Speed: logarithmic slider
+  const speedPos = x => Math.log(x / SIM_SPEED_MIN) / Math.log(SIM_SPEED_MAX / SIM_SPEED_MIN) * 1000;
+  const posSpeed = p => Math.round(SIM_SPEED_MIN * Math.pow(SIM_SPEED_MAX / SIM_SPEED_MIN, p / 1000));
+  const showSpeed = () => $("simSpeedVal").textContent = `${SIM.speed.toLocaleString()} ticks/s (${(SIM.speed * 60).toLocaleString()}× real time)`;
+  $("simSpeed").value = speedPos(SIM.speed); showSpeed();
+  $("simSpeed").addEventListener("input", e => { SIM.speed = posSpeed(+e.target.value); showSpeed(); });
+  // ---- View helpers ----
+  const setFollow = on => { v.follow = on; if (on) { v.vel = 0; } updateSimButtons(); simKickAnim(); };
+  const zoomBy = (factor, atTick) => {
+    simViewport();
+    const ext = simExtent();
+    // zooming out stops at the data extent; the rest of the window logic
+    // works on the effective (drawn) width so the anchor stays under the cursor
+    const w = clamp(Math.min(v.tWidth, Math.max(ext, 30)) * factor, 30, Math.max(ext, 30));
+    if (!v.follow) {
+      const tew = Math.min(v.tWidth, Math.max(ext, 30));
+      const anchor = atTick === undefined ? v.tStart + tew / 2 : atTick;
+      const frac = clamp((anchor - v.tStart) / tew, 0, 1);
+      v.tStart = clamp(anchor - frac * w, 0, Math.max(0, ext - w));
+    }
+    v.tWidth = w; v.vel = 0;
+    simKickAnim();
+  };
+  const panBy = frac => { if (v.follow && frac < 0) setFollow(false); if (!v.follow) { const ew = Math.min(v.tWidth, simExtent()); v.tStart = clamp(v.tStart + ew * frac, 0, Math.max(0, simExtent() - ew)); v.vel = 0; simKickAnim(); } };
+  const fitAll = () => { v.follow = false; v.tStart = 0; v.tWidth = Math.max(30, simExtent()); v.vel = 0; updateSimButtons(); simKickAnim(); };
+  SIM.zoomBy = zoomBy;
+  $("simZoomIn").addEventListener("click", () => zoomBy(1 / 1.6));
+  $("simZoomOut").addEventListener("click", () => zoomBy(1.6));
+  $("simFit").addEventListener("click", fitAll);
+  $("simFollow").addEventListener("click", () => setFollow(true));
+  // ---- Price chart: hover, click (select marker), wheel (zoom), drag (pan with inertia), pinch, double-click ----
+  const pc = $("simPriceChart"), ec = $("simEquityChart"), wrap = $("simChartWrap");
+  const pos = (e, c) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const pointers = new Map();
+  let drag = null, pinch = null;
+  const redraw = () => { if (SIM.state !== "running") drawSimCharts(); };
+  pc.addEventListener("pointerdown", e => {
+    if (!SIM.price) return;
+    wrap.focus({ preventScroll: true });
+    pointers.set(e.pointerId, pos(e, pc));
+    pc.setPointerCapture(e.pointerId);
+    if (pointers.size === 2) {                           // pinch starts
+      const [a, b] = [...pointers.values()];
+      pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), w0: v.tWidth, mid: (a.x + b.x) / 2 }; drag = null; v.dragging = false;
+      return;
+    }
+    const m = pos(e, pc);
+    drag = { x: m.x, start: simViewport().start, moved: false, lastX: m.x, lastT: performance.now(), vel: 0 };
+    v.dragging = true; v.vel = 0;
+  });
+  pc.addEventListener("pointermove", e => {
+    if (!SIM.price) return;
+    const m = pos(e, pc);
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, m);
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const w = clamp(Math.min(pinch.w0, simExtent()) * pinch.d0 / d, 30, Math.max(simExtent(), 30));
+      const L = SIM.priceLayout, anchor = L ? L.tickAt(pinch.mid) : v.tStart + v.ew / 2;
+      if (v.follow) setFollow(false);
+      const frac = clamp((anchor - v.tStart) / (v.ew || v.width), 0, 1);
+      v.tStart = clamp(anchor - frac * w, 0, Math.max(0, simExtent() - w)); v.tWidth = w; v.start = v.tStart; v.width = w;
+      redraw(); return;
+    }
+    if (drag) {
+      const dx = m.x - drag.x;
+      if (Math.abs(dx) > 3) drag.moved = true;
+      if (drag.moved) {
+        const plotW = pc.clientWidth - SIM_PAD.l - SIM_PAD.r;
+        if (v.follow) { v.follow = false; updateSimButtons(); }
+        const ew = v.ew || v.width;
+        const s = clamp(drag.start - dx / plotW * ew, 0, Math.max(0, simExtent() - ew));
+        v.start = s; v.tStart = s;
+        const now = performance.now(), dt = now - drag.lastT;
+        if (dt > 0) { const inst = -(m.x - drag.lastX) / plotW * ew / dt; drag.vel = 0.6 * drag.vel + 0.4 * inst; }
+        drag.lastX = m.x; drag.lastT = now;
+        pc.style.cursor = "grabbing";
+        SIM.hover = null;
+        redraw();
+      }
+      return;
+    }
+    SIM.hover = { x: m.x, y: m.y, chart: "price" };
+    redraw();
+  });
+  const endPointer = e => {
+    pointers.delete(e.pointerId);
+    if (pinch) { if (pointers.size < 2) { pinch = null; } return; }
+    if (!drag) return;
+    const wasClick = !drag.moved;
+    const since = performance.now() - drag.lastT;
+    v.dragging = false;
+    if (!wasClick) { v.vel = since < 80 ? drag.vel : 0; drag = null; simKickAnim(); return; }
+    drag = null;
+    const m = pos(e, pc);
+    let near = null, best = 12;
+    for (const h of SIM.markersHit) { const d = Math.hypot(h.x - m.x, h.y - m.y); if (d < best) { best = d; near = h; } }
+    selectTrade(near ? near.tr : null, false);
+  };
+  pc.addEventListener("pointerup", endPointer);
+  pc.addEventListener("pointercancel", endPointer);
+  pc.addEventListener("pointerleave", () => { if (!drag) { SIM.hover = null; redraw(); } });
+  pc.addEventListener("dblclick", e => { const L = SIM.priceLayout; if (!L) return; if (v.follow) setFollow(false); zoomBy(0.5, L.tickAt(pos(e, pc).x)); });
+  const wheelZoom = (e, c) => {
+    if (!SIM.price) return;
+    e.preventDefault();
+    const L = SIM.priceLayout;
+    const at = L ? L.tickAt(pos(e, c).x) : undefined;
+    // trackpads send many small deltas, wheels a few large ones: scale smoothly
+    const factor = Math.exp(clamp(e.deltaY, -120, 120) / 120 * 0.35);
+    if (e.ctrlKey) e.preventDefault();
+    zoomBy(factor, at);
+  };
+  pc.addEventListener("wheel", e => wheelZoom(e, pc), { passive: false });
+  ec.addEventListener("wheel", e => wheelZoom(e, ec), { passive: false });
+  ec.addEventListener("pointermove", e => { if (!SIM.price) return; SIM.hover = Object.assign(pos(e, ec), { chart: "equity" }); redraw(); });
+  ec.addEventListener("pointerleave", () => { SIM.hover = null; redraw(); });
+  // ---- Minimap: drag window / edges, click to jump, wheel to zoom ----
+  const nav = $("simNav");
+  let navDrag = null;
+  nav.addEventListener("pointerdown", e => {
+    const L = SIM.navLayout; if (!L) return;
+    const x = pos(e, nav).x;
+    nav.setPointerCapture(e.pointerId); nav.classList.add("dragging");
+    if (v.follow) setFollow(false);
+    let mode = "move";
+    if (Math.abs(x - L.x0) <= 7) mode = "left"; else if (Math.abs(x - L.x1) <= 7) mode = "right";
+    const tew = Math.min(v.tWidth, L.ext);
+    if (mode === "move" && (x < L.x0 || x > L.x1)) { v.tStart = clamp(x / L.W * L.ext - tew / 2, 0, Math.max(0, L.ext - tew)); v.start = v.tStart; }
+    navDrag = { mode, x, start: v.tStart, width: tew, end: v.tStart + tew };
+    v.vel = 0; redraw();
+  });
+  nav.addEventListener("pointermove", e => {
+    const L = SIM.navLayout; if (!L) return;
+    const x = pos(e, nav).x;
+    if (!navDrag) { nav.style.cursor = Math.abs(x - L.x0) <= 7 || Math.abs(x - L.x1) <= 7 ? "ew-resize" : "grab"; return; }
+    const dT = (x - navDrag.x) / L.W * L.ext;
+    if (navDrag.mode === "move") v.tStart = clamp(navDrag.start + dT, 0, Math.max(0, L.ext - Math.min(v.tWidth, L.ext)));
+    else if (navDrag.mode === "left") { const ns = clamp(navDrag.start + dT, 0, navDrag.end - 30); v.tWidth = navDrag.end - ns; v.tStart = ns; }
+    else { v.tWidth = clamp(navDrag.width + dT, 30, L.ext - navDrag.start); }
+    v.start = v.tStart; v.width = v.tWidth;
+    redraw();
+  });
+  const navEnd = () => { navDrag = null; nav.classList.remove("dragging"); };
+  nav.addEventListener("pointerup", navEnd); nav.addEventListener("pointercancel", navEnd);
+  nav.addEventListener("wheel", e => { e.preventDefault(); const L = SIM.navLayout; if (!L) return; if (v.follow) setFollow(false); zoomBy(Math.exp(clamp(e.deltaY, -120, 120) / 120 * 0.35), pos(e, nav).x / L.W * L.ext); }, { passive: false });
+  // ---- Keyboard on the chart ----
+  wrap.addEventListener("keydown", e => {
+    const k = e.key;
+    if (k === "ArrowLeft") panBy(e.shiftKey ? -0.5 : -0.15);
+    else if (k === "ArrowRight") panBy(e.shiftKey ? 0.5 : 0.15);
+    else if (k === "+" || k === "=") zoomBy(1 / 1.5);
+    else if (k === "-" || k === "_") zoomBy(1.5);
+    else if (k === "f" || k === "F") fitAll();
+    else if (k === "l" || k === "L") setFollow(true);
+    else if (k === "Escape") selectTrade(null);
+    else return;
+    e.preventDefault();
+  });
+  // Table rows -> select the trade (event delegation)
+  ["simTxAll", "simTxOne"].forEach(id => $(id).addEventListener("click", e => {
+    const row = e.target.closest("tr[data-id]"); if (!row) return;
+    const tr = SIM.trades[+row.dataset.id - 1]; if (tr) selectTrade(tr, true);
+  }));
+  // Keyboard: Space = run/pause, "." = step (when not typing in a field)
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input, select, textarea, button")) return;
+    if (e.key === " ") { e.preventDefault(); SIM.state === "running" ? simPause() : simStart(); }
+    else if (e.key === "." && SIM.state !== "running") { e.preventDefault(); simStepOnce(); }
+    else if (e.key === "Escape" && SIM.selected) selectTrade(null);
+  });
+  window.addEventListener("resize", () => { if (SIM.price) simDraw(true); });
+  // ---- Hover help for every element with a data-help attribute ----
+  const tip = document.createElement("div"); tip.className = "help-tip"; document.body.appendChild(tip);
+  let tipTimer = null, tipFor = null;
+  const showTip = el => {
+    tipFor = el; tip.innerHTML = el.dataset.help;
+    const r = el.getBoundingClientRect();
+    tip.style.left = "0px"; tip.style.top = "0px"; tip.classList.add("show");
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = clamp(r.left, 8, window.innerWidth - tw - 8);
+    let top = r.bottom + 8;
+    if (top + th > window.innerHeight - 8) top = r.top - th - 8;
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  };
+  const hideTip = () => { clearTimeout(tipTimer); tipFor = null; tip.classList.remove("show"); };
+  document.addEventListener("pointerover", e => {
+    const el = e.target.closest("[data-help]");
+    if (!el) { if (tipFor) hideTip(); return; }
+    if (el === tipFor) return;
+    clearTimeout(tipTimer); tipTimer = setTimeout(() => showTip(el), 350);
+  });
+  document.addEventListener("pointerout", e => { const el = e.target.closest("[data-help]"); if (el && !el.contains(e.relatedTarget)) hideTip(); });
+  document.addEventListener("focusin", e => { const el = e.target.closest("[data-help]"); if (el) showTip(el); });
+  document.addEventListener("focusout", hideTip);
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("[data-help]")) hideTip(); });
+  window.addEventListener("scroll", hideTip, { passive: true });
+})();
+// Scenario edits while the simulator is idle re-seed it with the new set
+let simResetTimer = null;
+function simOnScenariosChanged() {
+  clearTimeout(simResetTimer);
+  // Debounced, and re-checked when it fires: the user may have pressed Run
+  // in the meantime, in which case the running simulation must not be reset.
+  if (SIM.state === "idle") simResetTimer = setTimeout(() => { if (SIM.state === "idle") simReset(); }, 150);
+  else updateSimStatus();
+}
 // ---- Start: restore from the URL or the last session, else the defaults ----
 if (!loadScenarios()) loadDefaults();
 syncViewControls();
 buildScenarioCards();
 render();
 commitHistory();
+simReset();
 </script>
 </body>
 </html>
