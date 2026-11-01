@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically verify the DoomDash simulator Caddy route
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=1min
+Persistent=true
+Unit=grid-simulator-caddy-route.service
+
+[Install]
+WantedBy=timers.target

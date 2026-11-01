@@ -1,0 +1,17 @@
+[Unit]
+Description=DoomDash grid simulator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/fuzzbox/.openclaw/workspace/grid-simulator
+ExecStart=/home/linuxbrew/.linuxbrew/bin/node /home/fuzzbox/.openclaw/workspace/grid-simulator/deploy/static-server.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+Environment=HOST=127.0.0.1
+Environment=PORT=4175
+
+[Install]
+WantedBy=default.target

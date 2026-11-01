@@ -1,0 +1,12 @@
+[Unit]
+Description=Ensure the DoomDash simulator path route exists in Caddy
+After=network-online.target grid-simulator.service
+Wants=network-online.target grid-simulator.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/linuxbrew/.linuxbrew/bin/node /home/fuzzbox/.openclaw/workspace/grid-simulator/deploy/ensure-caddy-route.mjs
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

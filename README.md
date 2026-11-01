@@ -8,6 +8,10 @@ see instantly how drawdown coverage, fees, banking and compounding interact.
 Open `grid-dashboard.html` in any modern browser. No build step, no server,
 no network access required.
 
+The hosted DoomDash copy runs at `https://doomdash.ca/simulator/`. Its
+dependency-free Node static server and persistent Caddy route are defined in
+`deploy/`; both bind or proxy locally so Caddy remains the only public server.
+
 ---
 
 ## Contents
