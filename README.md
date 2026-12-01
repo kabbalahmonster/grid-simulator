@@ -46,7 +46,7 @@ dependency-free Node static server and persistent Caddy route are defined in
 |---|---|---|---|
 | Sell trigger (% rise) | 0.1 – 50 % | log | A position is sold when the price is y % above its buy level. The gross profit of a round trip is assumed to equal y. |
 | Buy trigger (% drop) | 0.1 – 50 % | log | The next position is bought when the price has fallen x % below the previous buy level. |
-| Max number of positions | 1 – 50 | linear | Size of the grid. Each buy uses *free cash ÷ free slots*. |
+| Max number of positions | 1 – 200 | linear | Size of the grid. Each buy uses *free cash ÷ free slots*. |
 | % of profit to bank | 0 – 100 % | linear | Share of each positive net profit that is taken out of the trading capital. |
 | Starting liquidity ($) | 100 – 1 000 000 | log | Cash at the start. |
 | Target liquidity ($) | 100 – 5 000 000 | log | The simulation stops when trading capital (optionally plus banked profit) reaches this. |
